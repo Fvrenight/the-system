@@ -1007,3 +1007,135 @@ input.system-input-trigger::-webkit-inner-spin-button,input.system-input-trigger
 .system-device-fallback{display:grid;gap:7px;margin:0 0 13px;}
 .system-device-fallback input{display:block;width:100%;min-height:50px;color:#e6faff;font-size:16px;border:1px solid #81dcff;background:rgba(8,41,75,.8);padding:10px 13px;border-radius:3px;}
 .system-device-fallback p{margin:0;color:#7eacc8;font-size:9px;font-weight:700;letter-spacing:1px;text-align:center;line-height:1.4;}
+
+/* ===============================================================
+   v0.5.3 — geometry fix, stronger System identity, quest-switch glitch
+   =============================================================== */
+:root{
+  --safe-header: env(safe-area-inset-top, 0px);
+  --safe-home: env(safe-area-inset-bottom, 0px);
+}
+/* Remove the exaggerated fallback offsets that were lifting the header/dock too high on iPhone 16. */
+body.ios-standalone{
+  --safe-header: env(safe-area-inset-top, 0px);
+  --safe-home: env(safe-area-inset-bottom, 0px);
+}
+/* Cooler, less 'vibe-coded' module accents while preserving module identity. */
+body[data-module="home"]{ --module-accent:#67ddff; --module-accent-rgb:103,221,255; }
+body[data-module="quests"]{ --module-accent:#7be8ff; --module-accent-rgb:123,232,255; }
+body[data-module="record"]{ --module-accent:#9fb7ff; --module-accent-rgb:159,183,255; }
+body[data-module="profile"]{ --module-accent:#8df5d8; --module-accent-rgb:141,245,216; }
+
+.app-shell,.app-shell.app-shell{
+  padding:calc(var(--safe-header) + 4px) 12px calc(60px + var(--safe-home));
+}
+.compact-topbar,.compact-topbar.compact-topbar{
+  min-height:44px;
+  padding:1px 3px 6px;
+  backdrop-filter: blur(10px);
+}
+.compact-topbar .brand-copy strong{letter-spacing:1.05px;}
+.compact-topbar .brand-copy .micro-text{opacity:.85;}
+.module-identity{min-height:24px;padding:4px 4px 6px;font-size:8px;letter-spacing:1px;}
+.module-identity strong{font-size:8px;letter-spacing:.8px;}
+.screens{padding-bottom:2px;}
+.app-screen{padding:1px 2px 8px;}
+.bottom-nav,.bottom-nav.bottom-nav{
+  height:calc(58px + var(--safe-home));
+  padding:4px max(10px,env(safe-area-inset-right,0px)) calc(var(--safe-home) + 3px) max(10px,env(safe-area-inset-left,0px));
+  backdrop-filter: blur(14px);
+}
+.nav-tab{min-height:42px;max-height:none;padding:2px 2px 1px;}
+.nav-tab .nav-icon{height:22px;}
+.nav-tab .nav-label{font-size:10px;letter-spacing:.45px;}
+.nav-tab.is-active{box-shadow:inset 0 0 18px rgba(var(--module-accent-rgb),.14),0 0 14px rgba(var(--module-accent-rgb),.06);}
+
+/* Make the screen geometry feel more like a built-in System overlay and less like generic cards. */
+.holo-panel,.metric,.quest,.quest-counter,.boss-card,.analytics,.achievement-overview,.archive-summary,.source-dialog .dialog-card,.system-control-dialog,.event-panel,.next-mission,.deadline-strip,.quote-card{
+  border-radius:8px !important;
+}
+.status-panel,.quests-section,.history,.profile-grid .holo-panel,.record-grid .holo-panel{position:relative;overflow:hidden;}
+.holo-panel::before,.metric::before,.next-mission::before,.deadline-strip::before,.quote-card::before{
+  background:linear-gradient(125deg,rgba(var(--module-accent-rgb),.05),transparent 35%,transparent 65%,rgba(186,242,255,.025));
+}
+.status-panel::after,.metric::after,.quest-counter::after,.boss-card::after,.archive-summary::after,.analytics::after,.achievement-overview::after,.quote-card::after{
+  opacity:.6;
+}
+/* Sharper section identity */
+.screen-heading h1,
+.quests-section h2,
+.history h2,
+.profile-grid h2,
+.analytics h3,
+.achievement-overview h3{letter-spacing:1.35px;text-transform:uppercase;}
+
+/* Header/footer fix on narrow iPhones */
+@media(max-width:430px){
+  .app-shell,.app-shell.app-shell{padding:calc(var(--safe-header) + 2px) 10px calc(58px + var(--safe-home));}
+  .compact-topbar,.compact-topbar.compact-topbar{min-height:42px;padding:1px 2px 5px;}
+  .compact-topbar .brand-mark{width:32px;height:32px;flex-basis:32px;}
+  .compact-topbar .brand-copy strong{font-size:15px;}
+  .compact-topbar .brand-copy .micro-text{font-size:6.6px;letter-spacing:.7px;}
+  .compact-topbar .system-online{padding:6px 7px;font-size:7.8px;gap:6px;}
+  .module-identity{padding:3px 2px 5px;min-height:22px;font-size:7.5px;}
+  .bottom-nav,.bottom-nav.bottom-nav{height:calc(56px + var(--safe-home));padding:3px 8px calc(var(--safe-home) + 2px);}
+  .nav-tab{min-height:40px;}
+  .nav-tab .nav-icon{height:20px;}
+  .nav-tab .nav-label{font-size:9.5px;}
+}
+
+/* Boot screen: center properly and keep the skip action fully visible. */
+.boot-screen,.boot-screen.boot-screen{
+  padding:calc(var(--safe-header) + 10px) 14px calc(var(--safe-home) + 82px);
+}
+.boot-content{
+  width:min(100%, 510px);
+  max-height:calc(100% - 70px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.boot-title{line-height:1.05;}
+.boot-skip{
+  bottom:calc(var(--safe-home) + 16px);
+  right:14px;
+}
+@media(max-width:430px){
+  .boot-screen,.boot-screen.boot-screen{padding:calc(var(--safe-header) + 8px) 10px calc(var(--safe-home) + 80px);}
+  .boot-content{max-height:calc(100% - 76px);}
+  .boot-skip{right:10px;bottom:calc(var(--safe-home) + 14px);}
+}
+
+/* Daily / Boss switch should glitch-project between modes. */
+#screen-quests .mission-switch{
+  position:relative;
+  overflow:hidden;
+  border-radius:8px;
+  border:1px solid rgba(112,215,255,.24);
+  box-shadow:inset 0 0 14px rgba(40,136,198,.08);
+}
+#screen-quests .mission-switch::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(180deg,transparent 0,transparent 4px,rgba(125,235,255,.22) 5px,transparent 7px);
+  mix-blend-mode:screen;
+}
+#screen-quests .mission-switch.switch-glitch::after{animation:modeSwitchStatic .42s steps(4,end) both;}
+#screen-quests .mission-switch.switch-glitch{animation:modeSwitchFrame .42s steps(4,end) both;}
+#screen-quests .quest-pane.mode-materialize{animation:modePaneProject .52s cubic-bezier(.18,.9,.21,1) both;}
+@keyframes modeSwitchStatic{0%{opacity:0}16%{opacity:.85}35%{opacity:.15}52%{opacity:.95}100%{opacity:0}}
+@keyframes modeSwitchFrame{0%{transform:translateX(0)}18%{transform:translateX(-2px)}34%{transform:translateX(3px)}51%{transform:translateX(-1px)}100%{transform:none}}
+@keyframes modePaneProject{0%{opacity:.15;filter:blur(7px) brightness(1.95);transform:translateY(8px) scaleY(.95);clip-path:inset(38% 0 40% 0)}40%{opacity:.92;filter:brightness(1.35) blur(1px);clip-path:inset(0 0 12% 0)}100%{opacity:1;filter:none;transform:none;clip-path:inset(0)}}
+
+/* Keep the quest screen strongly blue while incomplete. */
+#screen-quests .quest-counter:not(.is-done){box-shadow:inset 0 0 34px rgba(27,132,255,.14),0 0 20px rgba(39,154,255,.16);}
+#screen-quests .quest-counter:not(.is-done) .quest-main .quest-title{color:#ecfbff;text-shadow:0 0 12px rgba(76,197,255,.24);}
+#screen-quests .quest-counter.is-done{filter:saturate(.75) brightness(.9);}
+
+/* More System-like buttons and labels */
+.holo-button,.small-holo-button,.system-picker-trigger,.system-input-trigger,.boss-controls button,.counter-button,.mini-action{
+  border-radius:4px !important;
+}
+.quote-card-top span:first-child,.deadline-title,.boss-eyebrow,.kicker,.field-label,.metric span,.screen-footnote,.boss-summary,.mission-switch button,.online-copy,.module-identity,.system-editor-meta{
+  text-transform:uppercase;
+}

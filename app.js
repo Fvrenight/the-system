@@ -689,10 +689,10 @@ function interferencePulse(element) {
   }, 320);
 }
 const MODULE_IDENTITY = {
-  home: ['01 / COMMAND', 'SYSTEM DASHBOARD'],
-  quests: ['02 / OPERATIONS', 'MISSION CONSOLE'],
-  record: ['03 / INTELLIGENCE', 'DATA ARCHIVE'],
-  profile: ['04 / PERSONNEL', 'HUNTER DOSSIER']
+  home: ['01 / COMMAND NODE', 'STATUS ARRAY'],
+  quests: ['02 / MISSION GRID', 'OPERATION ARCHIVE'],
+  record: ['03 / GROWTH LOG', 'INTELLIGENCE VAULT'],
+  profile: ['04 / HUNTER FILE', 'PERSONNEL DOSSIER']
 };
 let projectionTimeout = null;
 function navigateTo(view, { quiet = false } = {}) {
@@ -1240,7 +1240,7 @@ function openQuoteSource(){
 const mondayKey=(date=new Date())=>{const d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);d.setDate(d.getDate()-((d.getDay()+6)%7));return dayKey(d);};
 const bossValue=(b,week=mondayKey())=>{const p=state.bossProgress?.[week]?.[b.id];if(Number.isFinite(Number(p))&&p!==undefined&&p!==null)return Math.max(0,Math.min(b.target,Number(p)));return state.bossLog?.[week]?.some(r=>r.id===b.id)?b.target:0;};
 let questMode='daily', editingBossId=null;
-function switchQuestMode(mode){questMode=mode==='boss'?'boss':'daily';const boss=questMode==='boss';$('daily-quest-pane').hidden=boss;$('weekly-quest-pane').hidden=!boss;$('daily-mode').classList.toggle('is-selected',!boss);$('boss-mode').classList.toggle('is-selected',boss);$('daily-mode').setAttribute('aria-pressed',String(!boss));$('boss-mode').setAttribute('aria-pressed',String(boss));$('add-button').hidden=boss;renderBossQuests();playSystemSound('navigate');}
+function switchQuestMode(mode){questMode=mode==='boss'?'boss':'daily';const boss=questMode==='boss';const dailyPane=$('daily-quest-pane');const weeklyPane=$('weekly-quest-pane');const switcher=document.querySelector('.mission-switch');dailyPane.hidden=boss;weeklyPane.hidden=!boss;$('daily-mode').classList.toggle('is-selected',!boss);$('boss-mode').classList.toggle('is-selected',boss);$('daily-mode').setAttribute('aria-pressed',String(!boss));$('boss-mode').setAttribute('aria-pressed',String(boss));$('add-button').hidden=boss;renderBossQuests();if(effectsEnabled && !motionReduced.matches){switcher?.classList.remove('switch-glitch');void switcher?.offsetWidth;switcher?.classList.add('switch-glitch');const pane=boss?weeklyPane:dailyPane;pane?.classList.remove('mode-materialize');void pane?.offsetWidth;pane?.classList.add('mode-materialize');setTimeout(()=>{switcher?.classList.remove('switch-glitch');pane?.classList.remove('mode-materialize');},560);setTimeout(()=>interferencePulse((boss?weeklyPane:dailyPane)?.querySelector('.holo-panel, .boss-card, .quest') || switcher),120);}playSystemSound('navigate');}
 function renderBossQuests(){const pane=$('boss-list');if(!pane)return;const week=mondayKey();const bosses=state.bossQuests||[];const done=bosses.filter(b=>bossValue(b)>=b.target).length;$('boss-progress-label').textContent=`${done} / ${bosses.length} BOSSES DEFEATED`;
  const expiry=new Date();expiry.setHours(0,0,0,0);expiry.setDate(expiry.getDate()+((8-expiry.getDay())%7||7));$('boss-reset-text').textContent=`WEEK OF ${week} · RESETS MONDAY`;
  pane.innerHTML=[...bosses].sort((a,b)=>Number(bossValue(a)>=a.target)-Number(bossValue(b)>=b.target)).map(b=>{const value=bossValue(b),complete=value>=b.target,percent=Math.round(100*value/b.target);return `<article class="boss-card holo-panel ${complete?'is-cleared':''}" data-boss-id="${safe(b.id)}"><div class="boss-top"><span class="boss-mark">${systemIcon('crossed')}</span><div class="boss-copy"><small>${complete?'RAID CLEARED':'WEEKLY RAID · IN PROGRESS'}</small><strong>${safe(b.title)}</strong><p>${safe(b.detail)}</p></div><span class="boss-xp">+${b.xp} XP</span></div><div class="boss-meter"><span style="width:${percent}%"></span></div><div class="boss-controls"><label><input type="number" min="0" max="${b.target}" value="${value}" data-boss-progress="${safe(b.id)}" aria-label="Progress for ${safe(b.title)}" class="system-input-trigger" readonly aria-haspopup="dialog"> / ${b.target} ${safe(b.unit)}</label><div><button type="button" data-boss-action="minus" data-id="${safe(b.id)}" ${value<=0?'disabled':''} aria-label="Decrease boss progress">−</button><button type="button" data-boss-action="plus" data-id="${safe(b.id)}" ${complete?'disabled':''} aria-label="Increase boss progress">+</button><button type="button" data-boss-action="edit" data-id="${safe(b.id)}" aria-label="Edit boss">${systemIcon('edit')}</button><button type="button" data-boss-action="delete" data-id="${safe(b.id)}" aria-label="Delete boss">${systemIcon('close')}</button></div></div></article>`}).join('')||'<div class="empty">NO WEEKLY BOSSES ASSIGNED. CREATE YOUR FIRST RAID.</div>';

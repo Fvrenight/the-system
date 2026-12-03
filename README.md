@@ -1,4 +1,4 @@
-# THE SYSTEM — v0.5.2 · Native-Feel Refinement
+# THE SYSTEM — v0.5.3 · Native-Feel Refinement
 
 A focused upgrade to the existing four-tab, offline-capable iPhone PWA. It does **not** reset quests, XP, weekly Bosses, streaks, achievements, unlocked titles, or quote selections.
 
@@ -16,7 +16,7 @@ A focused upgrade to the existing four-tab, offline-capable iPhone PWA. It does 
 
 1. **Export a JSON backup** from the current installed app before updating.
 2. Extract this ZIP, then upload the **files inside the folder** to the root of your existing GitHub `the-system` repository, replacing matching files.
-3. Commit the changes. Check the deployment succeeds and the Safari website shows `V.05.2`.
+3. Commit the changes. Check the deployment succeeds and the Safari website shows `V.05.3`.
 4. Fully close and reopen the installed iPhone app. If iOS retains an older service worker cache, a phone restart may help. **Do not delete the installed app to force an update:** local progress could be lost.
 
 ## Compatibility, testing and limitations
