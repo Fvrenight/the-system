@@ -1,0 +1,66 @@
+/* Native iPhone input refinement. Visual design remains the uploaded v0.5.3. */
+/* Safari does not zoom the page when focusing text fields at >=16px. */
+#quest-dialog input:not([type="checkbox"]), #boss-dialog input:not([type="checkbox"]),
+#settings-dialog #profile-name, .native-progress-input {
+  font-size:16px !important;
+  touch-action:manipulation;
+  -webkit-user-select:text !important;
+  user-select:text !important;
+  caret-color:#a5f5ff;
+  pointer-events:auto !important;
+}
+/* Native input elements aren't allowed to receive CSS-generated fake keyboard styles. */
+input.native-progress-input {
+  background:rgba(5,29,58,.88);color:#dbfaff;border:1px solid rgba(93,203,255,.73);
+  border-radius:3px;padding:7px 5px;text-align:center;max-width:100%;
+}
+/* Keep the System's hologram animations on panels, but do not shift the modal touch layer. */
+#quest-dialog[open],#boss-dialog[open],#settings-dialog[open],#system-picker-dialog[open],#system-confirm-dialog[open] {
+  transform:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+#quest-dialog .modal-card, #boss-dialog .modal-card, #settings-dialog .modal-card {
+  max-height:calc(100dvh - 110px);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+/* Eliminate browser autofill coloring in the native editor. */
+#quest-dialog input:-webkit-autofill, #boss-dialog input:-webkit-autofill,
+#settings-dialog input:-webkit-autofill { -webkit-text-fill-color:#dff8ff; }
+/* Preserve the v0.5.3 custom dropdown selector and confirmation designs. */
+.system-picker-trigger {touch-action:manipulation;}
+/* A CSS-only safety net means a missing/blocked app.js cannot trap the user on the intro. */
+@keyframes introEmergencyFade {0%,92%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+body.booting .boot-screen:not(.boot-exit) {animation:introEmergencyFade 8s steps(1,end) 1 forwards;}
+/* Once the app is ready, JS remains responsible for the beautiful original boot exit. */
+body.boot-done .boot-screen {animation:none!important;}
+/* Error page in an unexpectedly failed bootstrap should still be usable. */
+body.booting .app-shell,body.booting .bottom-nav{animation:bootUIFallback 8.1s steps(1,end) 1 forwards;}
+@keyframes bootUIFallback {0%,98%{opacity:.2}100%{opacity:1}}
+
+/* Keep the v0.5.3 holographic POP without transforming the dialog hitbox.
+   Actual inputs never move under the user's finger. */
+@keyframes safeSystemDialogEnter {
+  0% {opacity:.08;box-shadow:0 0 0 rgba(30,160,255,0),inset 0 0 0 rgba(70,190,255,0)}
+  15% {opacity:.5;box-shadow:0 0 42px rgba(59,199,255,.35),inset 0 0 35px rgba(75,220,255,.22)}
+  29% {opacity:.32}
+  48% {opacity:1;box-shadow:0 0 65px rgba(45,188,255,.46),inset 0 0 35px rgba(40,175,255,.2)}
+  64% {opacity:.75}
+  100% {opacity:1;box-shadow:0 0 20px rgba(42,143,230,.4),0 0 100px rgba(20,74,171,.25)}
+}
+@keyframes safeSystemDialogExit {from{opacity:1}35%{opacity:.38}65%{opacity:.65}to{opacity:0}}
+#quest-dialog[open]:not(.is-closing),#boss-dialog[open]:not(.is-closing),
+#settings-dialog[open]:not(.is-closing),#system-picker-dialog[open]:not(.is-closing),
+#system-confirm-dialog[open]:not(.is-closing) {
+  animation:safeSystemDialogEnter .44s steps(5,end) both!important;
+}
+#quest-dialog.is-closing,#boss-dialog.is-closing,#settings-dialog.is-closing,
+#system-picker-dialog.is-closing,#system-confirm-dialog.is-closing{
+  animation:safeSystemDialogExit .28s steps(4,end) both!important;
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  #quest-dialog[open],#boss-dialog[open],#settings-dialog[open],#system-picker-dialog[open],#system-confirm-dialog[open]{animation:none!important}
+}

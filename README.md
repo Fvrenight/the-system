@@ -1,24 +1,26 @@
-# THE SYSTEM — v0.5.6
+# THE SYSTEM — v0.5.7 Clean Restore
 
-**Native Input + Hologram Restoration** · December 3, 2026
+**Source:** The user-uploaded v0.5.3 ZIP. All visual effects and base styling are preserved from v0.5.3.
 
-This is a focused update built from the v0.5.5 Solo Leveling-style HUD, itself based on the user's preferred v0.5.3. The underlying IndexedDB/localStorage progress schema and progression logic are unchanged.
+## Changed
+- Removed the custom QWERTY/number-keypad overlay and its tap interception entirely.
+- Quest name, quest description, unit, goal, XP, Boss fields, Hunter name, and manual progress now use direct native iPhone text/numeric entry.
+- Original v0.5.3 custom System dropdowns (categories, equipped titles) and confirmation popups retained.
+- Independent boot dismissal: Skip works before async IndexedDB initialization, plus a standalone inline-page Skip handler if app.js cannot load; a 5-second JS recovery, 6.5-second inline timeout, and 8-second CSS fallback prevent an indefinite welcome-screen overlay.
+- Version-tagged CSS/JS and a newly named offline cache reduce the chance that a cached old script is mixed with a new page after GitHub Pages deployment.
 
-## Key changes
+## Preserved
+- v0.5.3 animations, projection glitches, quote-switch glitches, title/unlock notifications, all 4 screens, weekly Boss quests, and local data schema.
+- IndexedDB database `system-quests-data`, localStorage key `player-progress`, quests, XP and titles.
+- Existing icon and package filenames; no storage clearing or migration.
 
-- **Native iPhone editing:** The entire synthetic System keyboard and numeric keypad and their nested selection dialogs are removed. Quest names, descriptions, unit fields, XP, goals, Boss fields, progress counters, and hunter names are normal editable HTML inputs. Selecting a category or title uses the device's native dropdown picker.
-- **Touch-target reliability:** No document-level `touchend` hijack, forced read-only inputs, `inputmode=none`, or competing keyboard dialog. Modals are stationary and focus the dialog itself upon opening, leaving the OS keyboard to open only when the user taps a field. Animated scan layers ignore pointer events.
-- **Restored animation:** Reinstated tab transmission/glitch, panel illumination, window materialization, active-nav ignition, and Daily/Weekly mode reconstruction. These effects animate opacity, light, and noninteractive overlays rather than changing control coordinates.
-- **Stronger visual identity:** Blue holographic bloom, scanning highlights, and condensed, higher-contrast System typography using fonts already provided by the operating system (no remote font downloads).
-- **Compatibility:** Existing quests, XP, level, achievements, equipped titles, Boss Quests, quote rotation, and local backups are preserved.
+## Update
+1. On your **currently installed** THE SYSTEM app, export a JSON backup to Files.
+2. Upload all extracted files to the repository root, including `native-input.css`, `sw.js` and `index.html`.
+3. Wait for GitHub Pages to publish. Reopen the existing installed app; never delete it to force refresh.
+4. Verify that `V.05.7` is shown before testing.
 
-## Deployment
-
-1. Open your currently installed THE SYSTEM and go to Profile → Settings → Export Progress. Save the JSON to Files/iCloud Drive.
-2. Extract this ZIP in Files. Upload **all files inside**, including `system-hud.css` and the new `system-effects.css`, to the root of your GitHub Pages repository.
-3. Commit the uploaded files and wait for GitHub Pages to deploy.
-4. Reopen THE SYSTEM. A service-worker cache version bump refreshes the new assets; iOS may require closing/reopening or restarting the phone to update an installed PWA. **Do not delete your installed home-screen app**, which could also delete the local database.
-
-## Validation and limitations
-
-Tested with Chromium mobile viewport emulation at 320, 375, and 393 CSS-pixel widths: real tap coordinates, native input focus, category picker, quest creation, reward updates, Boss creation, Daily/Weekly transitions, and Profile editing. The effects and static layouts were visually inspected. Physical iOS WebKit testing has not been performed, so confirm field focusing on your iPhone before considering the bug fully fixed. Existing iOS viewport/safe-area limitations remain a separate issue.
+## Limitations
+- Browser tests do not guarantee iPhone WebKit layout or keyboard behavior; test on your actual iPhone.
+- iOS may hold previously cached home-screen files until fully closing and relaunching the app.
+- If the script fails altogether, the CSS failsafe hides the intro, but does not repair the underlying initialization error; user progress is not automatically cleared.

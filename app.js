@@ -760,12 +760,7 @@ function wireDialogAnimations(dialog) {
     closeAnimated(dialog);
   });
   dialog.addEventListener('click', event => {
-    // Safari may sometimes retarget taps to the dialog itself. Only dismiss
-    // when the pointer is *visibly outside* the dialog content rectangle.
-    if (event.target !== dialog) return;
-    const panel = dialog.querySelector('.modal-card, .system-control-card, .event-panel') || dialog;
-    const r = panel.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeAnimated(dialog);
+    if (event.target === dialog) closeAnimated(dialog);
   });
 }
 
@@ -879,7 +874,7 @@ function render() {
       </div>
       <div class="quest-progress-row">
         <div class="quest-progress-info"><label for="progress-${safe(q.id)}">${finished ? 'QUEST CLEARED' : 'OBJECTIVE PROGRESS'}</label>
-          <div class="quest-progress-entry"><input id="progress-${safe(q.id)}" aria-label="Progress for ${safe(q.title)}" inputmode="numeric" type="number" min="0" max="${q.target}" step="1" data-progress-id="${safe(q.id)}" value="${value}"><span>/ ${q.target} ${safe(q.unit)}</span></div>
+          <div class="quest-progress-entry"><input id="progress-${safe(q.id)}" aria-label="Progress for ${safe(q.title)}" inputmode="numeric" type="number" min="0" max="${q.target}" step="1" data-progress-id="${safe(q.id)}" value="${value}" class="native-progress-input" inputmode="numeric"><span>/ ${q.target} ${safe(q.unit)}</span></div>
           <div class="quest-mini-meter"><span style="width:${fraction}%"></span></div>
         </div>
         <div class="quest-counter-controls"><button type="button" class="counter-button" data-action="decrement" data-id="${safe(q.id)}" aria-label="Subtract ${increment} ${safe(q.unit)} from ${safe(q.title)}" ${value <= 0 ? 'disabled' : ''}>−</button>
@@ -976,7 +971,6 @@ function openQuestEditor(id = null) {
   $('quest-unit').value = q?.unit || 'times';
   $('quest-step').value = q?.step || 1;
   $('quest-dialog').showModal();
-  $('quest-dialog').focus({preventScroll:true}); // do not summon the iPhone keyboard until a field is tapped
 }
 async function saveQuest(event) {
   event.preventDefault();
@@ -1224,7 +1218,7 @@ function finishBoot() {
 function beginBoot() {
   const name = (state.profile?.name || 'PLAYER 01').trim().toUpperCase();
   $('boot-player-name').textContent = name;
-  $('boot-skip').addEventListener('click', finishBoot, { once:true });
+  // Skip is wired before initialization; do not attach a second handler here.
   if (motionReduced.matches || !effectsEnabled) {
     setTimeout(finishBoot, 170);
   } else {
@@ -1248,10 +1242,10 @@ let questMode='daily', editingBossId=null;
 function switchQuestMode(mode){questMode=mode==='boss'?'boss':'daily';const boss=questMode==='boss';const dailyPane=$('daily-quest-pane');const weeklyPane=$('weekly-quest-pane');const switcher=document.querySelector('.mission-switch');dailyPane.hidden=boss;weeklyPane.hidden=!boss;$('daily-mode').classList.toggle('is-selected',!boss);$('boss-mode').classList.toggle('is-selected',boss);$('daily-mode').setAttribute('aria-pressed',String(!boss));$('boss-mode').setAttribute('aria-pressed',String(boss));$('add-button').hidden=boss;renderBossQuests();if(effectsEnabled && !motionReduced.matches){switcher?.classList.remove('switch-glitch');void switcher?.offsetWidth;switcher?.classList.add('switch-glitch');const pane=boss?weeklyPane:dailyPane;pane?.classList.remove('mode-materialize');void pane?.offsetWidth;pane?.classList.add('mode-materialize');setTimeout(()=>{switcher?.classList.remove('switch-glitch');pane?.classList.remove('mode-materialize');},560);setTimeout(()=>interferencePulse((boss?weeklyPane:dailyPane)?.querySelector('.holo-panel, .boss-card, .quest') || switcher),120);}playSystemSound('navigate');}
 function renderBossQuests(){const pane=$('boss-list');if(!pane)return;const week=mondayKey();const bosses=state.bossQuests||[];const done=bosses.filter(b=>bossValue(b)>=b.target).length;$('boss-progress-label').textContent=`${done} / ${bosses.length} BOSSES DEFEATED`;
  const expiry=new Date();expiry.setHours(0,0,0,0);expiry.setDate(expiry.getDate()+((8-expiry.getDay())%7||7));$('boss-reset-text').textContent=`WEEK OF ${week} · RESETS MONDAY`;
- pane.innerHTML=[...bosses].sort((a,b)=>Number(bossValue(a)>=a.target)-Number(bossValue(b)>=b.target)).map(b=>{const value=bossValue(b),complete=value>=b.target,percent=Math.round(100*value/b.target);return `<article class="boss-card holo-panel ${complete?'is-cleared':''}" data-boss-id="${safe(b.id)}"><div class="boss-top"><span class="boss-mark">${systemIcon('crossed')}</span><div class="boss-copy"><small>${complete?'RAID CLEARED':'WEEKLY RAID · IN PROGRESS'}</small><strong>${safe(b.title)}</strong><p>${safe(b.detail)}</p></div><span class="boss-xp">+${b.xp} XP</span></div><div class="boss-meter"><span style="width:${percent}%"></span></div><div class="boss-controls"><label><input type="number" min="0" max="${b.target}" value="${value}" data-boss-progress="${safe(b.id)}" aria-label="Progress for ${safe(b.title)}"> / ${b.target} ${safe(b.unit)}</label><div><button type="button" data-boss-action="minus" data-id="${safe(b.id)}" ${value<=0?'disabled':''} aria-label="Decrease boss progress">−</button><button type="button" data-boss-action="plus" data-id="${safe(b.id)}" ${complete?'disabled':''} aria-label="Increase boss progress">+</button><button type="button" data-boss-action="edit" data-id="${safe(b.id)}" aria-label="Edit boss">${systemIcon('edit')}</button><button type="button" data-boss-action="delete" data-id="${safe(b.id)}" aria-label="Delete boss">${systemIcon('close')}</button></div></div></article>`}).join('')||'<div class="empty">NO WEEKLY BOSSES ASSIGNED. CREATE YOUR FIRST RAID.</div>';
+ pane.innerHTML=[...bosses].sort((a,b)=>Number(bossValue(a)>=a.target)-Number(bossValue(b)>=b.target)).map(b=>{const value=bossValue(b),complete=value>=b.target,percent=Math.round(100*value/b.target);return `<article class="boss-card holo-panel ${complete?'is-cleared':''}" data-boss-id="${safe(b.id)}"><div class="boss-top"><span class="boss-mark">${systemIcon('crossed')}</span><div class="boss-copy"><small>${complete?'RAID CLEARED':'WEEKLY RAID · IN PROGRESS'}</small><strong>${safe(b.title)}</strong><p>${safe(b.detail)}</p></div><span class="boss-xp">+${b.xp} XP</span></div><div class="boss-meter"><span style="width:${percent}%"></span></div><div class="boss-controls"><label><input type="number" min="0" max="${b.target}" value="${value}" data-boss-progress="${safe(b.id)}" aria-label="Progress for ${safe(b.title)}" class="native-progress-input" inputmode="numeric"> / ${b.target} ${safe(b.unit)}</label><div><button type="button" data-boss-action="minus" data-id="${safe(b.id)}" ${value<=0?'disabled':''} aria-label="Decrease boss progress">−</button><button type="button" data-boss-action="plus" data-id="${safe(b.id)}" ${complete?'disabled':''} aria-label="Increase boss progress">+</button><button type="button" data-boss-action="edit" data-id="${safe(b.id)}" aria-label="Edit boss">${systemIcon('edit')}</button><button type="button" data-boss-action="delete" data-id="${safe(b.id)}" aria-label="Delete boss">${systemIcon('close')}</button></div></div></article>`}).join('')||'<div class="empty">NO WEEKLY BOSSES ASSIGNED. CREATE YOUR FIRST RAID.</div>';
 }
 async function setBossProgress(id,wanted){const b=state.bossQuests.find(x=>x.id===id);if(!b||String(wanted).trim()===''||!Number.isFinite(Number(wanted)))return;const before=bossValue(b),next=Math.max(0,Math.min(b.target,Math.round(Number(wanted))));if(before===next){renderBossQuests();return;}const week=mondayKey(),oldLevel=levelInfo(xpTotal()).level,log=state.bossLog[week]||[],index=log.findIndex(x=>x.id===id),completed=next>=b.target;if(!state.bossProgress[week])state.bossProgress[week]={};state.bossProgress[week][id]=next;if(completed&&index<0){log.push({id:b.id,title:b.title,xp:b.xp,category:b.category,completedAt:today()});state.bossLog[week]=log;}else if(!completed&&index>=0){log.splice(index,1);if(log.length)state.bossLog[week]=log;else delete state.bossLog[week];}const newUnlocks=refreshAchievements();render();await save();if(completed&&index<0){playSystemSound('boss');showRewardEffect(b.xp);queueSystemEvent({type:'BOSS DEFEATED',icon:'crossed',title:b.title.toUpperCase(),message:'Weekly raid completed. You have earned a larger experience reward.',reward:`+${b.xp} XP ACQUIRED`});if(levelInfo(xpTotal()).level>oldLevel)queueSystemEvent({type:'LEVEL INCREASED',icon:'diamond',title:'LEVEL INCREASED',message:'The System recognizes your weekly victory.',reward:`LEVEL ${oldLevel} → ${levelInfo(xpTotal()).level}`});if(rankFor(oldLevel)!==rankFor(levelInfo(xpTotal()).level))queueSystemEvent({type:'RANK PROMOTION',icon:'spark',title:rankFor(levelInfo(xpTotal()).level),message:'Your rank has advanced.',reward:`${rankFor(oldLevel)} → ${rankFor(levelInfo(xpTotal()).level)}`});announceUnlocks(newUnlocks);}else if(!completed&&index>=0){eventQueue=[];notify('RAID REOPENED — XP ADJUSTED');}}
-function openBossEditor(id=null){editingBossId=id;const b=state.bossQuests.find(x=>x.id===id);$('boss-form-title').textContent=b?'EDIT BOSS QUEST':'NEW BOSS QUEST';for(const x of ['title','detail','target','unit','step','xp','category']){const el=$('boss-'+x);el.value=b?.[x]??({target:5,unit:'sessions',step:1,xp:150,category:'focus'}[x]??'');}$('boss-dialog').showModal();$('boss-dialog').focus({preventScroll:true});}
+function openBossEditor(id=null){editingBossId=id;const b=state.bossQuests.find(x=>x.id===id);$('boss-form-title').textContent=b?'EDIT BOSS QUEST':'NEW BOSS QUEST';for(const x of ['title','detail','target','unit','step','xp','category']){const el=$('boss-'+x);el.value=b?.[x]??({target:5,unit:'sessions',step:1,xp:150,category:'focus'}[x]??'');}$('boss-dialog').showModal();}
 async function saveBoss(e){e.preventDefault();const title=$('boss-title').value.trim();if(!title)return;const props={title:title.slice(0,56),detail:$('boss-detail').value.trim().slice(0,110),target:normalizeTarget($('boss-target').value),step:normalizeTarget($('boss-step').value),unit:$('boss-unit').value.trim().slice(0,16)||'times',xp:Math.max(20,Math.min(1000,Number($('boss-xp').value)||150)),category:$('boss-category').value};if(editingBossId){const b=state.bossQuests.find(x=>x.id===editingBossId);if(b){Object.assign(b,props);const week=mondayKey(),list=state.bossLog[week]||[];const idx=list.findIndex(r=>r.id===b.id);const current=bossValue(b);if(current<b.target&&idx>=0){list.splice(idx,1);if(list.length)state.bossLog[week]=list;else delete state.bossLog[week];}}}else state.bossQuests.push({id:newId(),...props});closeAnimated($('boss-dialog'));render();await save();notify('WEEKLY RAID UPDATED');}
 async function deleteBoss(id){const b=state.bossQuests.find(x=>x.id===id);if(!b||!(await confirmSystem(`Delete weekly raid “${b.title}”? Previously earned XP remains.`, true)))return;state.bossQuests=state.bossQuests.filter(x=>x.id!==id);render();await save();}
 const ACHIEVEMENTS=[
@@ -1301,6 +1295,7 @@ function renderAchievements(){
   const chosen=state.profile?.selectedTitle||'';
   $('title-select').innerHTML='<option value="">'+safe(hunterTitle(levelInfo(xpTotal()).level))+' (LEVEL TITLE)</option>'+unlocked.map(a=>`<option value="${a.id}">${a.title} · ${a.rarity}</option>`).join('');
   $('title-select').value=state.achievements?.[chosen]?chosen:'';
+  if (typeof syncSystemPickers === 'function') syncSystemPickers();
   const equipped=ACHIEVEMENTS.find(a=>a.id===chosen && state.achievements?.[a.id]);
   $('title-tier').textContent=equipped?.rarity||'LEVEL TITLE';
   $('title-tier').dataset.rarity=equipped?.rarity?.toLowerCase()||'level';
@@ -1316,14 +1311,73 @@ function checkDeadlineReminder(now=new Date()){let enabled=false;try{enabled=loc
 
 
 
-/* v0.5.6 — iOS keyboard reliability: use true, editable HTML inputs and
-   the native iPhone text/number keyboard and picker. No delegated touchend,
-   no nested custom keyboard dialog, and no synthetic click interception. */
+/* V0.5.2 — System-owned editing controls. We keep the underlying form inputs
+   and select elements as the data source, so older saves and validations work. */
+// v0.5.7 clean: native iOS text/number input, original v0.5.3 System selection UI.
+// This layer intentionally NEVER blocks focus, keypress, composition, or native keyboards.
+let pickerTarget = null;
 let systemConfirmResolver = null;
+const INPUT_LABELS = {
+  'quest-category': 'QUEST CATEGORY', 'boss-category': 'BOSS CATEGORY',
+  'title-select': 'HUNTER TITLE'
+};
+function systemFieldLabel(el) {
+  return INPUT_LABELS[el.id] || el.getAttribute('aria-label') || (el.id || 'SYSTEM SELECTION').replace(/-/g,' ').toUpperCase();
+}
+function syncSystemInputs() {
+  // Legacy v0.5.3 input overlay was removed.  All text and number inputs are native.
+  // Fix any stale readonly / inputmode attributes left by earlier rendered fields.
+  for (const input of document.querySelectorAll('input[type="text"],input[type="number"],input:not([type])')) {
+    input.readOnly = false;
+    input.classList.remove('system-input-trigger');
+    input.removeAttribute('aria-haspopup');
+    input.removeAttribute('title');
+    if (input.type === 'number') input.setAttribute('inputmode','numeric');
+    else input.removeAttribute('inputmode');
+  }
+}
+function syncSystemPickers() {
+  for (const select of document.querySelectorAll('select:not([data-system-excluded])')) {
+    select.classList.add('system-native-select');
+    select.tabIndex = -1;
+    let trigger = select.nextElementSibling;
+    if (!trigger || !trigger.matches('.system-picker-trigger')) {
+      trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'system-picker-trigger';
+      trigger.dataset.systemPicker = select.id;
+      trigger.setAttribute('aria-haspopup','dialog');
+      trigger.setAttribute('aria-label', `Choose ${systemFieldLabel(select)}`);
+      select.insertAdjacentElement('afterend', trigger);
+    }
+    const label = select.selectedOptions[0]?.textContent || 'SELECT';
+    trigger.innerHTML = `<span>${safe(label)}</span><span class="picker-diamond">◇</span>`;
+  }
+}
+function openSystemPicker(select) {
+  if (!select || select.disabled) return;
+  pickerTarget = select;
+  $('system-picker-heading').textContent = systemFieldLabel(select);
+  $('system-picker-options').innerHTML = Array.from(select.options).map((option,index) => {
+    const selected = option.value === select.value;
+    return `<button type="button" class="system-choice ${selected?'is-selected':''}" data-choice-index="${index}" aria-pressed="${selected}"><span class="choice-glyph">${selected?'◈':'◇'}</span><span>${safe(option.textContent)}</span><span class="choice-state">${selected?'ACTIVE':'SELECT'}</span></button>`;
+  }).join('');
+  const dialog = $('system-picker-dialog');
+  if (!dialog.open) dialog.showModal();
+}
+function commitSystemPicker(index) {
+  if (!pickerTarget || !pickerTarget.options[index]) return;
+  const select = pickerTarget;
+  select.value = select.options[index].value;
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+  syncSystemPickers();
+  pickerTarget = null;
+  closeAnimated($('system-picker-dialog'));
+}
 function confirmSystem(message,danger=false) {
   return new Promise(resolve => {
     const dialog=$('system-confirm-dialog');
-    if (dialog.open) { resolve(false); return; }
+    if (dialog.open) {resolve(false);return;}
     $('system-confirm-message').textContent=message;
     $('system-confirm-accept').classList.toggle('danger-action',danger);
     systemConfirmResolver=resolve;
@@ -1331,37 +1385,32 @@ function confirmSystem(message,danger=false) {
   });
 }
 function settleSystemConfirmation(accepted) {
-  if (!systemConfirmResolver) return;
-  const resolve=systemConfirmResolver;
-  systemConfirmResolver=null;
-  closeAnimated($('system-confirm-dialog')).then(()=>resolve(accepted));
+  if (systemConfirmResolver) {
+    const resolve=systemConfirmResolver;
+    systemConfirmResolver=null;
+    closeAnimated($('system-confirm-dialog')).then(()=>resolve(accepted));
+  }
 }
-function wireConfirmationControls() {
+function wireSystemControls() {
+  syncSystemInputs();syncSystemPickers();
+  // Only explicit picker buttons open custom dialogs; all typing stays native.
+  document.addEventListener('click', event => {
+    const trigger=event.target.closest('.system-picker-trigger');
+    if (!trigger) return;
+    event.preventDefault();
+    openSystemPicker($(trigger.dataset.systemPicker));
+  });
+  $('system-picker-cancel').addEventListener('click',()=>{pickerTarget=null;closeAnimated($('system-picker-dialog'));});
+  $('system-picker-options').addEventListener('click',event=>{const button=event.target.closest('[data-choice-index]');if(button)commitSystemPicker(Number(button.dataset.choiceIndex));});
   $('system-confirm-cancel').addEventListener('click',()=>settleSystemConfirmation(false));
   $('system-confirm-accept').addEventListener('click',()=>settleSystemConfirmation(true));
-  wireDialogAnimations($('system-confirm-dialog'));
+  for (const id of ['system-picker-dialog','system-confirm-dialog']) wireDialogAnimations($(id));
   $('system-confirm-dialog').addEventListener('close',()=>{
     if(systemConfirmResolver){const resolve=systemConfirmResolver;systemConfirmResolver=null;resolve(false);}
   });
+  $('system-picker-dialog').addEventListener('close',()=>{pickerTarget=null;});
 }
-// Keep the last visible input above the iOS keyboard when it appears. This
-// updates only modal height; it never moves the form's tappable hitboxes.
-function wireNativeKeyboardSupport() {
-  const inputs='input:not([type=checkbox]):not([type=file]),textarea,select';
-  document.addEventListener('focusin',e=>{
-    if(!e.target.matches?.(inputs)) return;
-    e.target.classList.add('native-focused');
-    // Do not scroll immediately: WebKit must finish opening its keyboard.
-    setTimeout(()=>{ if(document.activeElement===e.target) e.target.scrollIntoView({block:'nearest',behavior:'instant'}); },220);
-  });
-  document.addEventListener('focusout',e=>{e.target.classList?.remove('native-focused');});
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Enter' && e.target.matches?.('input:not([type=checkbox]):not([type=file])') && !e.target.form?.contains(document.activeElement?.closest('button[type=submit]'))){
-      // Done on the iPhone numeric keyboard should not accidentally submit a half-filled quest.
-      if(e.target.type==='number') {e.preventDefault();e.target.blur();}
-    }
-  });
-}
+
 // Installed PWAs sometimes report a reduced "small viewport". Keep the real
 // application root matched to the actual full-screen viewport and recompute on orientation changes.
 function configureIPhoneViewport() {
@@ -1386,8 +1435,7 @@ async function init() {
   if (refreshAchievements().length) await save();
   render();
   configureIPhoneViewport();
-  wireConfirmationControls();
-  wireNativeKeyboardSupport();
+  wireSystemControls();
   initializeHolographicEffects();
   document.querySelectorAll('.nav-tab').forEach(button => {
     button.addEventListener('click', () => navigateTo(button.dataset.view));
@@ -1456,7 +1504,6 @@ async function init() {
   $('manage-button').addEventListener('click', () => {
     $('profile-name').value = state.profile?.name || 'PLAYER 01';
     $('settings-dialog').showModal();
-    $('settings-dialog').focus({preventScroll:true});
   });
   $('save-profile').addEventListener('click', async () => {
     const name = $('profile-name').value.trim().slice(0, 28) || 'PLAYER 01';
@@ -1473,7 +1520,7 @@ async function init() {
   $('import-file').addEventListener('change', event => importData(event.target.files[0]));
   $('reset-button').addEventListener('click', resetAll);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); updateDailyCountdown(); } });
-  window.addEventListener('pageshow', () => { configureIPhoneViewport(); render(); updateDailyCountdown(); });
+  window.addEventListener('pageshow', () => { configureIPhoneViewport(); render(); syncSystemInputs(); syncSystemPickers(); updateDailyCountdown(); });
   // Recompute each tick from wall-clock time so background throttling can't drift.
   // If midnight passes while the PWA is open, rerender to show the new quest day.
   setInterval(() => {
@@ -1487,5 +1534,28 @@ async function init() {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline install unavailable:', err)));
   }
+  window.__theSystemReady = true;
 }
-init();
+// Independent boot guard: even if storage or UI initialization throws, Skip remains active.
+// This guard never mutates stored quest/progress data.
+function enableBootRecovery() {
+  const skip=$('boot-skip');
+  if (skip) skip.addEventListener('click', finishBoot);
+  setTimeout(() => {
+    if (!bootFinished) {
+      console.warn('System initialization exceeded the welcome-screen deadline; dismissing intro.');
+      finishBoot();
+    }
+  }, 5000);
+}
+enableBootRecovery();
+init().catch(error => {
+  console.error('System initialization error:',error);
+  finishBoot();
+  // A visible recovery hint is preferable to a permanently frozen welcome screen.
+  const toast=$('toast');
+  if (toast) {
+    toast.textContent='STARTUP INTERRUPTED · REOPEN THE SYSTEM OR RESTORE FROM A BACKUP';
+    toast.classList.add('show');
+  }
+});

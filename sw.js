@@ -1,29 +1,39 @@
-const CACHE = 'system-quests-v5-6-native-effects';
-const ASSETS = ['./', './index.html', './style.css', './system-hud.css', './system-effects.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
-
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+// Atomic-ish offline bundle for the v0.5.3 clean restoration.
+// Assets are version-tagged. Never overwrite a working cache with a partially
+// deployed new release: install either succeeds with every asset or aborts.
+const CACHE='system-quests-v5-7-clean';
+const ASSETS=[
+  './','./index.html',
+  './style.css?v=0.5.7-clean','./native-input.css?v=0.5.7-clean',
+  './app.js?v=0.5.7-clean','./manifest.webmanifest',
+  './icon-192.png','./icon-512.png'
+];
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
-self.addEventListener('activate', event => {
-  event.waitUntil(Promise.all([
-    caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('system-quests-') && key !== CACHE).map(key => caches.delete(key)))),
-    self.clients.claim()
-  ]));
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(k=>k.startsWith('system-quests-') && k!==CACHE).map(k=>caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(event.request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(event.request, copy)).catch(() => {});
-      }
-      return response;
-    }).catch(async () => {
-      const cached = await caches.match(event.request);
-      if (cached) return cached;
-      if (event.request.mode === 'navigate') return (await caches.match('./index.html')) || Response.error();
-      return Response.error();
-    })
-  );
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin!==self.location.origin)return;
+  if(req.mode==='navigate'){
+    event.respondWith((async()=>{
+      try { const response=await fetch(req,{cache:'no-store'}); if(response.ok)return response; }
+      catch(_){ /* offline */ }
+      return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
+    })());
+    return;
+  }
+  event.respondWith((async()=>{
+    const cached=await caches.match(req,{ignoreSearch:false});
+    if(cached)return cached;
+    try { return await fetch(req); } catch(_){return Response.error();}
+  })());
 });
