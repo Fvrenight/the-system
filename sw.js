@@ -1,5 +1,5 @@
-const CACHE = 'system-quests-v5-5-touch-hud';
-const ASSETS = ['./', './index.html', './style.css', './system-hud.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'system-quests-v5-6-native-effects';
+const ASSETS = ['./', './index.html', './style.css', './system-hud.css', './system-effects.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

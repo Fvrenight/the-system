@@ -1,0 +1,206 @@
+/* THE SYSTEM v0.5.6: original anime-style transmission, iPhone native editing.
+   All distortion/scan effects live on POINTER-EVENTS:NONE layers or static
+   lighting properties. Dialogs and their controls never translate/scale. */
+:root {
+  --system-ice: #a7f1ff;
+  --system-blue: #46cbff;
+  --system-beam: rgba(81,201,255,.72);
+  --system-display: "Avenir Next Condensed", "DIN Condensed", "Arial Narrow", "Avenir Next", -apple-system, sans-serif;
+  --system-body: "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+body {font-family:var(--system-body);}
+/* Distinct System typography: compact science-fiction labels, not default UI. */
+.brand-copy strong, .screen-heading h1, .quests-section h2, .boss-head h3,
+.status-panel .player-identity h1, .history h2, .analytics h3,
+.boot-title,.event-panel h2,.modal h2, .dossier-identity strong,
+.quote-card-top, .status-primary .field-label,
+.module-identity,.quest-title,.boss-copy strong,
+.kicker,.date-display,.metric strong,.metric > span:last-child,
+.nav-label,.mission-switch button,.holo-button,.deadline-clock,
+.quest-deadline-clock,.achievement-item strong,
+.xp-track + *, .system-online,.boot-kicker {
+  font-family:var(--system-display)!important;
+  font-weight:800!important;
+  font-stretch:condensed;
+}
+.brand-copy strong{font-size:18px!important;letter-spacing:2.6px!important;text-shadow:0 0 15px rgba(80,202,255,.5)!important;}
+.screen-heading h1,.quests-section h2{font-weight:900!important;letter-spacing:2.05px!important;}
+.player-identity h1{font-weight:900!important;letter-spacing:1.7px!important;}
+.kicker,.field-label,.screen-eyebrow,.module-identity,.quest-progress-info label,
+.event-type,.metric>span:last-child,.boss-eyebrow,.quote-card-top{
+  letter-spacing:1.45px!important;
+  text-shadow:0 0 9px rgba(75,189,255,.24);
+}
+#level,.xp-progress,.metric strong,.deadline-clock,.boss-xp,.quest-xp{font-variant-numeric:tabular-nums;}
+/* Use legible regular body type for descriptions, including very long user text. */
+.quest-detail,.boss-copy p,.quote-line p,.hero-subtitle,.dialog-copy,
+.next-mission-copy small,.achievement-item p,.screen-heading p{
+  font-family:var(--system-body)!important;
+  font-weight:500!important;
+  overflow-wrap:anywhere;
+}
+
+/* The system is a projection, not a set of flat static cards. */
+.holo-panel,.status-panel,.quest-counter,.boss-card,.archive-summary,
+.analytics,.achievement-overview,.quote-card,.deadline-strip,.next-mission{
+  border-color:rgba(131,223,255,.69)!important;
+  box-shadow:0 0 0 1px rgba(89,207,255,.14),
+    0 0 15px rgba(51,184,255,.24),
+    0 0 37px rgba(24,121,252,.13),
+    inset 0 0 39px rgba(29,108,230,.13),
+    inset 0 1px rgba(194,246,255,.19)!important;
+}
+.status-panel{box-shadow:0 0 0 1px rgba(118,228,255,.23),
+  0 0 23px rgba(62,186,255,.32),0 0 68px rgba(20,124,232,.13),
+  inset 0 0 59px rgba(44,144,241,.11)!important;}
+.holo-panel::after {opacity:.78!important;animation:frameShimmer 3.6s ease-in-out infinite!important;pointer-events:none!important;}
+.panel-corners i{filter:drop-shadow(0 0 9px rgba(67,212,255,.97))!important;}
+.glitch-beam{opacity:.75!important;animation:glitchBeam 5.5s steps(1,end) infinite!important;pointer-events:none!important;}
+.world-grid{opacity:.85!important;}
+#particle-field{opacity:.63!important;}
+.brand-mark,.rank-emblem,.metric-sigil,.next-mission-icon{filter:drop-shadow(0 0 10px rgba(96,211,255,.6));}
+.quote-card,.deadline-strip{background:linear-gradient(116deg,rgba(11,54,93,.78),rgba(3,17,37,.92))!important;}
+.xp-progress,.boss-meter span,.quest-mini-meter span{
+  box-shadow:0 0 12px rgba(120,229,255,.84),0 0 26px rgba(37,169,255,.42)!important;
+}
+
+/* Animated projection during tab changes, with fixed physical hit geometry. */
+.app-screen.is-current{animation:none!important;}
+.app-screen.view-materialize{
+  animation:systemContentSync .46s steps(6,end) both!important;
+  transform:none!important;filter:none!important;clip-path:none!important;
+}
+.app-screen.view-materialize::before{
+  content:"";position:absolute;z-index:25;pointer-events:none!important;
+  inset:0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 5px, rgba(124,239,255,.22) 6px, transparent 8px),
+    linear-gradient(180deg, transparent 0%,rgba(77,187,255,.17) 40%,transparent 75%);
+  mix-blend-mode:screen;
+  animation:systemScreenScan .53s steps(8,end) both;
+}
+@keyframes systemContentSync{
+  0%{opacity:.08}9%{opacity:.75}16%{opacity:.20}31%{opacity:.95}40%{opacity:.45}59%{opacity:1}73%{opacity:.9}100%{opacity:1}
+}
+@keyframes systemScreenScan{
+  0%{opacity:.95;clip-path:inset(0 0 94% 0)}
+  17%{opacity:.7;clip-path:inset(17% 0 62% 0)}
+  42%{opacity:1;clip-path:inset(54% 0 22% 0)}
+  72%{opacity:.52;clip-path:inset(82% 0 6% 0)}
+  100%{opacity:0;clip-path:inset(100% 0 0 0)}
+}
+.app-screen.view-materialize .holo-panel,
+.app-screen.view-materialize .quest-counter,
+.app-screen.view-materialize .boss-card{
+  animation:systemPanelLink .58s steps(7,end) both!important;
+  transform:none!important;filter:none!important;
+}
+@keyframes systemPanelLink{
+  0%{opacity:.24;border-color:rgba(192,246,255,.95)}
+  12%{opacity:.82}28%{opacity:.55}47%{opacity:1}
+  60%{opacity:.79}100%{opacity:1}
+}
+/* Reliable hit testing: never animate positions of nav buttons or the screen itself. */
+.nav-tab,.nav-tab.is-active{transform:none!important;}
+.nav-tab .nav-icon{transform:none!important;}
+.nav-tab.is-active .nav-icon{animation:systemNavIgnition .62s ease-out both;}
+@keyframes systemNavIgnition{0%,16%{opacity:.3;filter:drop-shadow(0 0 20px #b5f5ff)}45%{opacity:1}65%{opacity:.6}100%{opacity:1;filter:drop-shadow(0 0 9px #76dfff)}}
+
+/* Restore Daily⇄Weekly glitch, but only move a noninteractive overlay. */
+#screen-quests .mission-switch{position:relative;overflow:hidden;}
+#screen-quests .mission-switch.switch-glitch{animation:systemToggleLight .5s steps(6,end) both!important;transform:none!important;}
+#screen-quests .mission-switch.switch-glitch::after{
+  content:"";position:absolute;z-index:4;inset:0;pointer-events:none!important;
+  background:repeating-linear-gradient(178deg,transparent 0 4px,rgba(178,239,255,.28) 5px,transparent 6px),linear-gradient(90deg,transparent,rgba(65,173,255,.29),transparent);
+  animation:systemToggleScanner .48s steps(6,end) both;
+}
+#screen-quests .quest-pane.mode-materialize{
+  animation:systemPaneLink .5s steps(6,end) both!important;
+  transform:none!important;filter:none!important;clip-path:none!important;
+}
+@keyframes systemToggleLight{0%{opacity:.64}18%{opacity:1}36%{opacity:.5}55%{opacity:1}76%{opacity:.73}100%{opacity:1}}
+@keyframes systemToggleScanner{0%{opacity:0;clip-path:inset(0 0 88%)}27%{opacity:.9;clip-path:inset(27% 0 43%)}55%{opacity:1;clip-path:inset(57% 0 14%)}100%{opacity:0;clip-path:inset(100% 0 0)}}
+@keyframes systemPaneLink{0%{opacity:.16}16%{opacity:.92}28%{opacity:.38}44%{opacity:.95}63%{opacity:.7}100%{opacity:1}}
+
+/* Dialogs must remain stationary for iOS hit testing. Reconstruct the panel
+   by animating opacity, outline and scan light — never translate the dialog. */
+.modal[open],.event-dialog[open]{animation:none!important;transform:none!important;filter:none!important;}
+.modal[open]:not(.is-closing) .modal-card,
+.event-dialog[open]:not(.is-closing) .event-panel{
+  animation:systemWindowProject .48s steps(6,end) both!important;
+  transform:none!important;filter:none!important;clip-path:none!important;
+  position:relative;
+}
+@keyframes systemWindowProject{
+  0%{opacity:.06;box-shadow:inset 0 0 58px rgba(115,225,255,.33),0 0 45px rgba(95,210,255,.45)}
+  15%{opacity:.74}30%{opacity:.26}49%{opacity:.88}
+  65%{opacity:.62}100%{opacity:1}
+}
+.modal[open]:not(.is-closing) .modal-card::before,
+.event-dialog[open]:not(.is-closing) .event-panel::before{
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none!important;
+  background:repeating-linear-gradient(180deg,transparent 0 7px,rgba(110,234,255,.22) 8px,transparent 9px);
+  animation:systemWindowScan .6s steps(10,end) both;
+}
+@keyframes systemWindowScan{0%{opacity:.8;clip-path:inset(0 0 92%)}55%{opacity:.8;clip-path:inset(56% 0 19%)}100%{opacity:0;clip-path:inset(100% 0 0)}}
+.modal[open]::backdrop,.event-dialog[open]::backdrop{
+  animation:systemBackdropMaterialize .25s ease-out both!important;
+  backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;
+}
+@keyframes systemBackdropMaterialize{from{opacity:.2}to{opacity:1}}
+.modal.is-closing,.event-dialog.is-closing{animation:hudDialogFadeOut .2s ease-out forwards!important;}
+
+/* Native iOS keyboard and picker — keep styling, not custom interaction. */
+.modal input:not([type="checkbox"]):not([type="file"]),
+.modal select, .quest-progress-entry input, .boss-controls input{
+  font-family:var(--system-body)!important;
+  font-size:16px!important;
+  -webkit-appearance:none;
+  appearance:none;
+  border-radius:2px!important;
+  color:#e8faff!important;
+  caret-color:#a5f5ff!important;
+  background:linear-gradient(110deg,rgba(8,49,83,.9),rgba(2,18,36,.92))!important;
+  border:1px solid rgba(91,185,243,.74)!important;
+  box-shadow:inset 0 0 13px rgba(53,145,255,.1)!important;
+  -webkit-user-select:text!important;user-select:text!important;
+  touch-action:auto!important;
+}
+.modal input:focus,.modal select:focus,.quest-progress-entry input:focus,.boss-controls input:focus{
+  outline:1px solid #b1f4ff!important;outline-offset:1px;
+  border-color:#b5f4ff!important;
+  box-shadow:0 0 15px rgba(82,191,255,.3),inset 0 0 14px rgba(35,127,255,.12)!important;
+}
+/* Avoid the custom picker hiding native select elements. */
+.modal select,.title-select{display:block!important;position:static!important;opacity:1!important;pointer-events:auto!important;clip-path:none!important;width:100%!important;height:auto!important;}
+.modal label{touch-action:auto!important;cursor:auto!important;}
+.modal label.system-editor-field{padding:0!important;margin:16px 0!important;border:0!important;cursor:auto!important;background:transparent!important;}
+.modal :is(input,select),.quest-progress-entry input,.boss-controls input{min-height:44px;}
+.modal{max-height:min(85dvh,720px)!important;overflow:auto!important;overscroll-behavior:contain;}
+.modal-card{padding-bottom:24px!important;}
+/* Allow the user to scroll fields into the visual viewport when keyboard opens. */
+.modal .modal-card{scroll-padding-bottom:110px;}
+/* Buttons remain at their actual rendered coordinates, not shifted by CSS transforms. */
+.modal button,.mission-switch button,.quest-counter button,.boss-controls button{transform:none!important;}
+
+@media (prefers-reduced-motion:reduce){
+  .app-screen.view-materialize,.app-screen.view-materialize::before,
+  .app-screen.view-materialize .holo-panel,.app-screen.view-materialize .quest-counter,
+  .mission-switch.switch-glitch,.mission-switch.switch-glitch::after,
+  .quest-pane.mode-materialize,.modal[open] .modal-card,.event-dialog[open] .event-panel,
+  .modal[open] .modal-card::before,.event-dialog[open] .event-panel::before{
+    animation:none!important;
+  }
+}
+body.effects-off .app-screen.view-materialize,body.effects-off .app-screen.view-materialize::before,
+body.effects-off .mission-switch.switch-glitch,body.effects-off .quest-pane.mode-materialize,
+body.effects-off .modal[open] .modal-card{animation:none!important;}
+
+/* Keep spontaneous signal glitches visual-only; never move a touch target. */
+.glitch-now{animation:systemStaticGlitch .35s steps(5,end) both!important;transform:none!important;filter:none!important;}
+.glitch-now::before{pointer-events:none!important;}
+@keyframes systemStaticGlitch{
+  0%{opacity:1}15%{opacity:.75}30%{opacity:1}48%{opacity:.61}66%{opacity:1}82%{opacity:.9}100%{opacity:1}
+}
+/* Drop-downs remain actual OS selects, with an ordinary native choice indicator. */
+.modal select,.title-select{-webkit-appearance:menulist!important;appearance:menulist!important;}
