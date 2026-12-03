@@ -1,24 +1,28 @@
-# THE SYSTEM — v0.5.1 · Holographic Modules
+# THE SYSTEM — v0.5.2 · Native-Feel Refinement
 
-Distinct screen identities, precise safe-area navigation, title progression polish, and immersive projection transitions.
+A focused upgrade to the existing four-tab, offline-capable iPhone PWA. It does **not** reset quests, XP, weekly Bosses, streaks, achievements, unlocked titles, or quote selections.
 
-## Changes
+## What's new
 
-- **Home — System Dashboard:** airy cyan holographic identity panel, XP, mission shortcut and rotating sourced quotations.
-- **Quests — Mission Console:** green-cyan segmented quest counters; amber tactical Boss Quest cards and a dedicated Daily/Weekly switch.
-- **Record — Data Archive:** violet analytical module, history panels, ranking timeline, and XP charts.
-- **Profile — Hunter Dossier:** amber/gold identity screen, title rarity badge, a rarity-coded achievement archive and equipable titles.
-- **Header and dock:** iPhone-safe top spacing, compact branding, a bottom dock covering the safe area, and 44pt-class tap targets.
-- **Animations:** glitch materialization on tab changes; phase scanning and panel reconstruction; reward-specific event colors and animated notifications.
-- **Notifications:** quest, boss, XP, level, rank, streak milestone, achievement, title unlock and title equip events are sequenced. Fixed the v0.5.0 achievement-alert sequencing bug.
-- **Title names:** cooler earned titles (IDs remain compatible with past saves). No invented free XP or resets.
+1. **iPhone 16 viewport and safe areas:** removed conflicting `100svh` sizing; standalone PWA uses the full large viewport with safe-area allowances. Header clearance and bottom navigation are anchored consistently rather than floating above the phone's lower edge.
+2. **Centered welcome screen:** fixed decorative markup that was occupying a separate layout row and pushing the boot panel down. The panel is centered, with Skip below.
+3. **Clearer quest states:** unfinished daily quests glow strong cyan-blue; completed quests dim to cool steel-blue and remain at the bottom; weekly Bosses retain amber styling.
+4. **System-owned QWERTY editor:** tapping quest names, details, units, or the hunter name opens a holographic editing panel with an in-app keyboard. For non-Latin text, copying/pasting, dictation, or accessibility, an *optional* device-keyboard mode is available.
+5. **System numeric keypad:** direct progress correction, goal values, tap increments and XP rewards open a dedicated numeric editor rather than the iPhone number sheet. Existing plus/minus controls still work.
+6. **Custom category/title picker:** selections appear in holographic choice panels instead of native iPhone select sheets.
+7. **Custom confirmation dialogs:** delete, reset and backup replacement now ask for confirmation in the app's visual language; open and close animations are preserved.
 
-## Install / update
+## Updating an installed app
 
-Export a JSON backup in your installed app first, then replace the repository root files and commit. Confirm the deployed website is v0.5.1. Reopen the installed home-screen app while online; restart the phone if iOS retains a cached copy. Never delete the installed app unless you have safely exported progress.
+1. **Export a JSON backup** from the current installed app before updating.
+2. Extract this ZIP, then upload the **files inside the folder** to the root of your existing GitHub `the-system` repository, replacing matching files.
+3. Commit the changes. Check the deployment succeeds and the Safari website shows `V.05.2`.
+4. Fully close and reopen the installed iPhone app. If iOS retains an older service worker cache, a phone restart may help. **Do not delete the installed app to force an update:** local progress could be lost.
 
-## Compatibility and limits
+## Compatibility, testing and limitations
 
-The IndexedDB and backup schema are unchanged from v0.5.0. The offline cache is bumped to `system-quests-v5-1`.
-
-Background iPhone notifications still need an external push service; the app only supports in-app reminders and a permission test while this static GitHub Pages architecture is used. The existing 59-source-linked-quote library is unchanged and **should not be described as a fully verified set of 365 canonical quotes**. Display and animation refinements should still be evaluated on the physical iPhone 16 device.
+- Existing IndexedDB/localStorage data schema and JSON backup format are unchanged.
+- Service-worker cache is bumped to `system-quests-v5-2` for updates and offline operation.
+- Tested in Chromium browser emulation at **393×852**, **402×874**, **430×932** and **375×667** phone-sized viewports, including boot centering, tab dock, custom editors, title/category picker, quest create/complete/reopen, Boss create and delete confirmation. These are **not physical iOS WebKit tests**. Check positioning and focus behavior on the actual iPhone before calling the design fully finished.
+- The manual System keyboard is deliberately simple; it has an optional native keyboard fallback for complex text. The actual device's OS file chooser for restoring a backup cannot be visually replaced by ordinary web-app CSS.
+- Closed-app background push reminders still require push server infrastructure. The existing source-linked quote library remains unchanged; it is **not** a fully verified 365-day canonical quotation library.

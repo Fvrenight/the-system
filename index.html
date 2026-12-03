@@ -39,7 +39,7 @@
   <header class="topbar compact-topbar">
     <div class="brand" aria-label="The System">
       <span class="brand-mark" aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></span>
-      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.05.1</span><strong>THE <em>SYSTEM</em></strong></span>
+      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.05.2</span><strong>THE <em>SYSTEM</em></strong></span>
     </div>
     <div class="system-online" aria-label="System online"><span class="online-orb"></span><span class="online-copy">LINK<span class="link-state"> ACTIVE</span></span></div>
   </header>
@@ -156,7 +156,7 @@
 <section class="achievement-overview holo-panel title-vault" aria-label="Achievements and titles"><div class="section-prehead"><span class="kicker">[ HUNTER ACCOMPLISHMENTS ]</span><span class="serial">PROGRESS MILESTONES</span></div><div class="achievement-overview-line"><div><strong id="achievements-count">0 / 12</strong><small>ACHIEVEMENTS UNLOCKED</small></div><button id="show-achievements" type="button" class="small-holo-button">VIEW ALL →</button></div><label class="hunter-title-label" for="title-select">EQUIPPED TITLE <span id="title-tier" class="title-tier">UNRANKED</span></label><select id="title-select" class="title-select" aria-label="Select hunter title"><option value="">NOVICE CHALLENGER</option></select></section>
 <div class="profile-details holo-panel"><div><small>HUNTER TITLE</small><strong id="current-title">NOVICE CHALLENGER</strong></div><div><small>CLASSIFICATION</small><strong id="current-class">QUESTBOUND HUMAN</strong></div></div>
       <button class="settings-cta" id="manage-button" type="button"><span><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z"/><circle cx="12" cy="11.2" r="3.1"/></svg></span> PROFILE, SETTINGS & BACKUPS <span>→</span></button>
-      <p class="screen-footnote">THE SYSTEM // VERSION 0.5.1</p>
+      <p class="screen-footnote">THE SYSTEM // VERSION 0.5.2</p>
       </div>
     </section>
   </div>
@@ -216,6 +216,38 @@
 <div class="event-footer">THE SYSTEM ACKNOWLEDGES YOUR PROGRESS</div>
 </div>
 </dialog>
+
+  <dialog id="system-input-dialog" class="modal system-control-dialog" aria-labelledby="system-input-heading">
+    <div class="modal-card system-control-card">
+      <div class="dialog-header"><span class="kicker">[ SYSTEM INPUT MODULE ]</span><span class="dialog-deco">◇</span></div>
+      <h2 id="system-input-heading">EDIT VALUE</h2>
+      <div class="system-editor-display" id="system-editor-display" role="textbox" aria-readonly="true" aria-live="polite"></div>
+      <div class="system-editor-meta" id="system-editor-meta">RECONSTRUCTING INPUT INTERFACE</div>
+      <button id="system-device-toggle" class="system-device-toggle" type="button">USE DEVICE KEYBOARD · OPTIONAL</button>
+      <div id="system-device-fallback" class="system-device-fallback" hidden>
+        <input id="system-device-text" type="text" autocomplete="off" aria-label="Type with iPhone keyboard">
+        <p>USE THIS FOR PASTE, DICTATION, ACCENTS OR OTHER LANGUAGES.</p>
+      </div>
+      <div id="system-keyboard" class="system-keyboard" aria-label="System keyboard"></div>
+      <div class="system-control-actions"><button id="system-input-cancel" class="text-button" type="button">CANCEL</button><button id="system-input-apply" class="primary-button" type="button">CONFIRM <span>◇</span></button></div>
+    </div>
+  </dialog>
+  <dialog id="system-picker-dialog" class="modal system-control-dialog" aria-labelledby="system-picker-heading">
+    <div class="modal-card system-control-card">
+      <div class="dialog-header"><span class="kicker">[ SYSTEM SELECTION MODULE ]</span><span class="dialog-deco">◇</span></div>
+      <h2 id="system-picker-heading">SELECT OPTION</h2>
+      <div id="system-picker-options" class="system-picker-options" role="group" aria-label="Available options"></div>
+      <div class="system-control-actions"><button id="system-picker-cancel" class="text-button" type="button">CLOSE</button></div>
+    </div>
+  </dialog>
+  <dialog id="system-confirm-dialog" class="modal system-control-dialog" aria-labelledby="system-confirm-heading">
+    <div class="modal-card system-control-card">
+      <div class="dialog-header"><span class="kicker">[ SYSTEM AUTHORIZATION ]</span><span class="dialog-deco">!</span></div>
+      <h2 id="system-confirm-heading">CONFIRM ACTION</h2>
+      <p id="system-confirm-message" class="dialog-copy"></p>
+      <div class="system-control-actions"><button class="text-button" type="button" id="system-confirm-cancel">CANCEL</button><button id="system-confirm-accept" class="primary-button" type="button">CONFIRM</button></div>
+    </div>
+  </dialog>
  <div class="projection-flash" id="projection-flash" aria-hidden="true"><div class="projection-core"></div></div>
  <div id="xp-float" aria-hidden="true"></div>
  <div id="screen-flash" aria-hidden="true"></div>

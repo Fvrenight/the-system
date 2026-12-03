@@ -829,3 +829,181 @@ body.effects-off .projection-flash,body.effects-off .app-screen.view-materialize
 /* Final hierarchy pass: one system header, one screen heading on phones. */
 .module-identity.module-switch{animation:headerSync .43s steps(4,end) both}
 @media(max-width:510px){.app-screen > .screen-eyebrow{display:none}.app-screen .screen-heading{margin-top:11px}.app-screen #quests-section{padding-top:8px}.app-screen #status{margin-top:7px}}
+
+/* ===============================================================
+   v0.5.2 — Full-screen iPhone geometry + System-controlled input
+   =============================================================== */
+:root {
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-header: var(--inset-top);
+  --safe-home: var(--inset-bottom);
+}
+html,body {margin:0!important; padding:0; width:100%; overflow:hidden; overscroll-behavior:none;}
+body {position:fixed;inset:0;height:100dvh;max-height:100dvh;}
+/* iOS standalone PWA can leave a dead strip when 100svh overrides 100dvh.
+   Use the large physical viewport for the home-screen installation, not the
+   small browser viewport. Ordinary Safari stays on dynamic viewport units. */
+body.ios-standalone {
+  height:100lvh; max-height:100lvh;
+  --safe-header:max(59px, env(safe-area-inset-top, 0px));
+  --safe-home:max(34px, env(safe-area-inset-bottom, 0px));
+}
+.app-shell,.app-shell.app-shell {
+  position:relative;
+  box-sizing:border-box;
+  width:100%; max-width:690px;
+  height:100%;max-height:100%;min-height:0;
+  padding:calc(var(--safe-header) + 11px) 15px calc(68px + var(--safe-home));
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+.compact-topbar,.compact-topbar.compact-topbar {flex:none; min-height:49px; padding:3px 5px 8px;}
+.module-identity {min-height:30px;flex:none;}
+.bottom-nav,.bottom-nav.bottom-nav {
+  position:absolute;bottom:0;left:0;right:0;transform:none;
+  width:100%; max-width:none;box-sizing:border-box;
+  height:calc(68px + var(--safe-home));
+  padding:6px max(12px,env(safe-area-inset-right,0px)) calc(var(--safe-home) + 5px) max(12px,env(safe-area-inset-left,0px));
+  display:flex;align-items:stretch;
+  border-top-color:rgba(var(--module-accent-rgb),.53);
+  z-index:42;
+}
+.nav-track {height:100%;width:100%;align-items:stretch;}
+.nav-tab {min-height:47px; max-height:57px;}
+.boot-screen,.boot-screen.boot-screen {
+  position:absolute;inset:0;width:100%;height:100%;max-height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(max(var(--safe-header), var(--safe-home)) + 8px) 14px;
+  box-sizing:border-box;
+}
+/* This decorative child used to occupy a separate grid row and push the
+   welcome panel downward. It must not participate in centering. */
+.boot-scan {position:absolute;inset:0;pointer-events:none;}
+.boot-content {position:relative;flex:none;width:min(100%,490px);max-height:100%;overflow-y:auto;margin:0 auto;}
+.boot-skip {right:19px;bottom:calc(var(--safe-home) + 11px);}
+.projection-flash {inset:var(--safe-header) 0 calc(68px + var(--safe-home));}
+
+/* Incomplete missions are vivid BLUE holograms; cleared missions settle
+   into quiet desaturated steel. Weekly Bosses retain their amber accent. */
+#screen-quests .quest-counter:not(.is-done) {
+  border:1px solid rgba(55,186,255,.64);
+  border-left:3px solid #55ceff;
+  color:#dcfaff;
+  background:linear-gradient(115deg,rgba(8,47,97,.96),rgba(3,20,48,.97) 78%);
+  box-shadow:inset 0 0 33px rgba(24,129,255,.16),0 0 16px rgba(22,143,255,.23);
+}
+#screen-quests .quest-counter:not(.is-done) .quest-icon,
+#screen-quests .quest-counter:not(.is-done) .quest-xp,
+#screen-quests .quest-counter:not(.is-done) .counter-plus,
+#screen-quests .quest-counter:not(.is-done) .quest-progress-info label {color:#80deff;}
+#screen-quests .quest-counter:not(.is-done) .quest-mini-meter span {
+  background:linear-gradient(90deg,#1467d6,#3cc7ff,#abfaff);
+  box-shadow:0 0 13px rgba(68,203,255,.8);
+}
+#screen-quests .quest-counter:not(.is-done) .counter-plus {
+  background:rgba(16,90,164,.48);border-color:rgba(105,215,255,.72);
+  box-shadow:0 0 13px rgba(43,164,255,.19),inset 0 0 13px rgba(58,180,255,.13);
+}
+#screen-quests .quest-counter.is-done {
+  border:1px solid rgba(119,157,187,.32);
+  border-left:3px solid rgba(120,181,217,.6);
+  background:linear-gradient(110deg,rgba(12,33,53,.92),rgba(8,22,39,.97));
+  box-shadow:inset 0 0 16px rgba(83,158,218,.05);
+  opacity:.79;
+}
+#screen-quests .quest-counter.is-done .quest-xp,
+#screen-quests .quest-counter.is-done .quest-progress-info label {color:#abc5d8;}
+#screen-quests .quest-counter.is-done .quest-mini-meter span {background:linear-gradient(90deg,#456b91,#87bbd6);box-shadow:none;}
+#screen-quests .quest-counter.is-done .counter-plus {box-shadow:none;}
+
+/* The user edits text and values via a System sheet; the OS keyboard is
+   intentionally not summoned for these explicit quest/profile controls. */
+.system-input-trigger {
+  cursor:pointer!important;
+  caret-color:transparent!important;
+  color:#d9f7ff!important;
+  background:linear-gradient(110deg,rgba(10,55,102,.8),rgba(5,25,51,.94))!important;
+  border:1px solid rgba(90,196,255,.62)!important;
+  box-shadow:inset 0 0 15px rgba(51,163,255,.08),0 0 9px rgba(30,116,221,.11);
+  -webkit-user-select:none; user-select:none;
+}
+.system-input-trigger:focus {outline:1px solid #8aefff!important;outline-offset:2px;}
+input[type=number].system-input-trigger {appearance:textfield;-moz-appearance:textfield;}
+input.system-input-trigger::-webkit-inner-spin-button,input.system-input-trigger::-webkit-outer-spin-button {appearance:none;margin:0;}
+.system-native-select {position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;clip-path:inset(50%)!important;}
+.system-picker-trigger {
+  width:100%;min-height:47px;margin-top:8px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:12px 14px;text-align:left;
+  border:1px solid rgba(107,199,255,.54);border-radius:3px;
+  background:linear-gradient(115deg,rgba(12,58,102,.78),rgba(4,25,48,.94));
+  color:#d5faff;font-size:13px;font-weight:750;letter-spacing:.55px;
+  box-shadow:inset 0 0 15px rgba(62,175,255,.08);
+}
+.system-picker-trigger .picker-diamond {color:#82e7ff;font-size:23px;line-height:1;text-shadow:0 0 10px rgba(56,171,255,.6);}
+.system-picker-trigger:active,.system-input-trigger:active {filter:brightness(1.35);}
+#screen-profile .system-picker-trigger {border-color:rgba(243,199,124,.69);color:#ffe8bb;background:rgba(61,42,36,.68);}
+#screen-profile .system-picker-trigger .picker-diamond {color:#f7d69a;}
+.system-control-dialog {width:min(calc(100% - 26px),470px);max-height:min(86dvh,735px);border:1px solid rgba(122,226,255,.72);border-radius:5px;box-shadow:0 0 45px rgba(39,160,255,.27),inset 0 0 20px rgba(21,127,250,.13);}
+.system-control-card {padding:21px 18px 18px;}
+.system-control-card h2 {font-size:18px;letter-spacing:1.6px;margin:14px 0 13px;}
+.system-editor-display {
+  min-height:53px;max-height:115px;overflow-y:auto;overflow-wrap:anywhere;
+  display:flex;align-items:center;justify-content:center;
+  padding:11px 15px;text-align:center;
+  background:linear-gradient(115deg,rgba(5,51,92,.85),rgba(4,21,43,.9));
+  border:1px solid rgba(122,234,255,.77);box-shadow:inset 0 0 22px rgba(48,174,255,.13),0 0 18px rgba(59,182,255,.15);
+  color:#e4faff;font-size:20px;font-weight:700;letter-spacing:.7px;line-height:1.3;
+}
+.system-editor-display.is-placeholder {color:#6c9bb8;}
+.system-editor-meta {margin:10px 0 14px;color:#7fbad8;font-size:9px;font-weight:750;letter-spacing:1.05px;text-align:center;}
+.system-keyboard {display:grid;gap:6px;margin-bottom:10px;}
+.numeric-keyboard {grid-template-columns:repeat(3,minmax(0,1fr));}
+.qwerty-keyboard {grid-template-columns:1fr;gap:6px;}
+.keyboard-row {display:flex;gap:3px;justify-content:center;width:100%;}
+.system-key {
+  height:44px;min-width:0;flex:1;
+  display:grid;place-items:center;
+  border:1px solid rgba(90,190,245,.38);border-radius:5px;
+  background:linear-gradient(160deg,rgba(18,72,116,.7),rgba(8,29,57,.93));
+  color:#e1f8ff;font-size:13px;font-weight:800;
+  box-shadow:inset 0 1px rgba(154,228,255,.13);
+  touch-action:manipulation;
+}
+.numeric-keyboard .system-key {height:50px;font-size:19px;}
+.system-key:active {background:rgba(26,135,220,.6);box-shadow:0 0 16px rgba(91,206,255,.27);transform:scale(.97);}
+.system-key.utility-key {color:#94dcff;background:rgba(29,84,125,.35);border-color:rgba(92,189,255,.54);}
+.system-key.space-key {flex:4;}
+.system-control-actions {display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:15px;}
+.system-control-actions .primary-button {min-height:44px;min-width:125px;}
+.system-control-actions .primary-button.danger-action {background:rgba(126,40,60,.75);border-color:#ff8c9e;color:#ffe3e7;}
+.system-picker-options {display:grid;gap:7px;max-height:min(55dvh,465px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.system-choice {display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:51px;padding:11px 13px;border:1px solid rgba(91,169,220,.35);border-radius:3px;background:rgba(7,35,64,.8);color:#d0eaf8;font-size:12px;font-weight:750;letter-spacing:.4px;}
+.system-choice .choice-glyph {font-size:21px;color:#7ccfff;}
+.system-choice .choice-state {font-size:8px;letter-spacing:1px;margin-left:auto;color:#799bb6;}
+.system-choice.is-selected {border-color:#86dfff;background:rgba(16,81,135,.56);box-shadow:inset 0 0 20px rgba(66,180,255,.1);color:#f0feff;}
+.system-choice.is-selected .choice-state {color:#a3f0ff;}
+.system-control-dialog::backdrop {background:rgba(1,8,22,.9);backdrop-filter:blur(8px);}
+@media(max-width:510px) {
+  .app-shell,.app-shell.app-shell {padding:calc(var(--safe-header) + 9px) 12px calc(68px + var(--safe-home));}
+  .compact-topbar,.compact-topbar.compact-topbar {padding:2px 4px 7px;min-height:46px;}
+  .bottom-nav,.bottom-nav.bottom-nav {height:calc(68px + var(--safe-home));padding:5px 10px calc(var(--safe-home) + 5px);}
+  .nav-tab{min-height:47px;}
+  .system-control-card{padding:16px 12px 13px;}
+  .system-key{height:40px;font-size:12px;}
+  .numeric-keyboard .system-key {height:46px;}
+  .system-picker-options{max-height:50dvh;}
+}
+@media(max-height:690px) {
+  .system-control-dialog {max-height:calc(100dvh - 30px);}
+  .system-key{height:36px;}
+  .numeric-keyboard .system-key{height:41px;}
+}
+@media(prefers-reduced-motion:reduce){.system-key,.system-picker-trigger,.system-choice {transition:none!important;animation:none!important;}}
+
+.system-keyboard[hidden],.system-device-fallback[hidden],.system-device-toggle[hidden] {display:none!important;}
+.system-device-toggle{display:block;width:100%;padding:9px 12px;margin:0 0 11px;background:rgba(4,35,61,.69);border:1px dashed rgba(90,192,245,.42);color:#86cde9;font-size:10px;font-weight:850;letter-spacing:.9px;}
+.system-device-fallback{display:grid;gap:7px;margin:0 0 13px;}
+.system-device-fallback input{display:block;width:100%;min-height:50px;color:#e6faff;font-size:16px;border:1px solid #81dcff;background:rgba(8,41,75,.8);padding:10px 13px;border-radius:3px;}
+.system-device-fallback p{margin:0;color:#7eacc8;font-size:9px;font-weight:700;letter-spacing:1px;text-align:center;line-height:1.4;}
