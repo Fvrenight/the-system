@@ -16,17 +16,30 @@
   <title>THE SYSTEM — Holographic Quest Interface</title>
   <script src="./app.js" defer></script>
 </head>
-<body>
+<body class="booting">
  <canvas id="particle-field" aria-hidden="true"></canvas>
  <div class="world-grid" aria-hidden="true"></div>
  <div class="top-aura" aria-hidden="true"></div>
  <div class="screen-veins" aria-hidden="true"></div>
  <div id="interference" class="interference" aria-hidden="true"></div>
+
+ <div id="boot-screen" class="boot-screen" role="status" aria-live="polite" aria-label="Initializing the System">
+   <div class="boot-scan" aria-hidden="true"></div>
+   <div class="boot-content">
+     <div class="boot-seal" aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></div>
+     <p class="boot-kicker">[ SYSTEM INITIALIZATION ]</p>
+     <h1 class="boot-title">WELCOME, <span id="boot-player-name">HUNTER</span><span class="boot-cursor">_</span></h1>
+     <p class="boot-subtitle">YOUR ASCENSION CONTINUES</p>
+     <div class="boot-progress" aria-hidden="true"><span></span></div>
+     <p class="boot-status">RESTORING PLAYER STATUS <span>///</span></p>
+   </div>
+   <button id="boot-skip" class="boot-skip" type="button">SKIP INTRO</button>
+ </div>
  <main class="shell app-shell" id="top">
   <header class="topbar compact-topbar">
     <div class="brand" aria-label="The System">
-      <span class="brand-mark" aria-hidden="true"><span>◇</span></span>
-      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.04.5</span><strong>THE <em>SYSTEM</em></strong></span>
+      <span class="brand-mark" aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></span>
+      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.04.7</span><strong>THE <em>SYSTEM</em></strong></span>
     </div>
     <div class="system-online"><span class="online-orb"></span><span>ONLINE</span></div>
   </header>
@@ -45,7 +58,7 @@
 <div class="player-identity">
 <span class="field-label">[ REGISTERED HUNTER ]</span>
 <h1 id="status-title"><span class="player-name" id="player-name">PLAYER 01</span><span class="gradient-text">STATUS WINDOW</span></h1>
-<div class="player-rank"><span class="rank-emblem">◇</span><span id="rank">E-RANK</span><span class="hunter-text">HUNTER</span></div>
+<div class="player-rank"><span class="rank-emblem"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></span><span id="rank">E-RANK</span><span class="hunter-text">HUNTER</span></div>
 <p class="hero-subtitle">Complete your quests. Grow beyond your limits.</p>
 </div>
 <div aria-label="Your current level" class="ascension-ring">
@@ -61,23 +74,23 @@
 
 </section>
       <section aria-label="Summary" class="metrics">
-<div class="metric holo-panel"><span class="metric-sigil">✦</span><strong id="total-xp">0</strong><span>TOTAL EXPERIENCE</span></div>
-<div class="metric holo-panel"><span class="metric-sigil">◇</span><strong id="completed-count">0/5</strong><span>QUESTS COMPLETE</span></div>
-<div class="metric holo-panel"><span class="metric-sigil">⌁</span><strong id="streak">0</strong><span>DAY STREAK</span></div>
+<div class="metric holo-panel"><span class="metric-sigil"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 14.6 9.4 22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z"/></svg></span><strong id="total-xp">0</strong><span>TOTAL EXPERIENCE</span></div>
+<div class="metric holo-panel"><span class="metric-sigil"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></span><strong id="completed-count">0/5</strong><span>QUESTS COMPLETE</span></div>
+<div class="metric holo-panel"><span class="metric-sigil"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7V2Z"/></svg></span><strong id="streak">0</strong><span>DAY STREAK</span></div>
 </section>
       <button type="button" id="home-quest-button" class="next-mission holo-panel">
-        <span class="next-mission-icon">✧</span>
+        <span class="next-mission-icon"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 14.6 9.4 22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z"/></svg></span>
         <span class="next-mission-copy"><small>DAILY DIRECTIVE</small><strong id="home-mission-label">VIEW YOUR QUESTS</strong><small id="home-mission-subtitle">Your objectives await.</small></span>
-        <span class="next-mission-arrow">→</span>
+        <span class="next-mission-arrow"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
       </button>
       <section class="deadline-strip holo-panel" id="home-deadline" data-urgency="normal" aria-label="Time remaining before the daily quest reset">
-        <div class="deadline-left"><span class="deadline-sigil" aria-hidden="true">⌛</span><div><span class="deadline-title">DAILY RESET IN</span><span id="home-deadline-note" class="deadline-note">QUESTS RESET AT MIDNIGHT</span></div></div>
+        <div class="deadline-left"><span class="deadline-sigil" aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/><path d="M12 1v2M12 21v2"/></svg></span><div><span class="deadline-title">DAILY RESET IN</span><span id="home-deadline-note" class="deadline-note">QUESTS RESET AT MIDNIGHT</span></div></div>
         <time id="home-countdown" class="deadline-clock" role="timer" aria-live="off">--:--:--</time>
       </section>
       <section class="quote-card holo-panel" aria-label="Daily motivation — 365 quotes">
         <div class="quote-card-top"><span>✦ DAILY RESOLVE</span><span id="quote-category">SYSTEM MESSAGE</span></div>
-        <div class="quote-line"><span class="quote-glyph" aria-hidden="true">“</span><p id="quote-text">Every small victory is experience gained.</p></div>
-        <div class="quote-card-bottom"><span id="quote-author">THE SYSTEM</span><button id="next-quote" type="button" aria-label="Show another motivational quote" title="Next quote">NEXT <span aria-hidden="true">↻</span></button></div>
+        <div class="quote-line" id="quote-line"><span class="quote-glyph" aria-hidden="true">“</span><p id="quote-text">Every small victory is experience gained.</p></div>
+        <div class="quote-card-bottom"><span id="quote-author">THE SYSTEM</span><button id="next-quote" type="button" aria-label="Show another motivational quote" title="Next quote">NEXT <span aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.7 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.3-3"/></svg></span></button></div>
       </section>
       <p class="screen-footnote">YOUR PROGRESS IS RECORDED ON THIS DEVICE</p>
     </section>
@@ -118,22 +131,22 @@
       <div class="screen-eyebrow"><span>[ 04 / HUNTER ]</span><span>PERSONAL RECORD</span></div>
       <div class="screen-heading"><h1>HUNTER <span>PROFILE</span></h1><p>Customize your identity. Develop your abilities.</p></div>
       <div class="profile-scroll scroll-region" role="region" aria-label="Hunter profile details" tabindex="0">
-      <div class="profile-summary holo-panel"><div class="profile-emblem">◇</div><div><small>REGISTERED HUNTER</small><strong id="profile-display-name">PLAYER 01</strong><span id="profile-display-rank">E-RANK · LEVEL 01</span></div></div>
+      <div class="profile-summary holo-panel"><div class="profile-emblem"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></div><div><small>REGISTERED HUNTER</small><strong id="profile-display-name">PLAYER 01</strong><span id="profile-display-rank">E-RANK · LEVEL 01</span></div></div>
       <section aria-labelledby="attributes-title" class="attributes holo-panel">
 <div aria-hidden="true" class="panel-corners"><i></i><i></i><i></i><i></i></div>
 <div class="section-prehead"><span class="kicker">[ CHARACTER ANALYSIS ]</span><span class="serial">ATTRIBUTE DATA / LIVE</span></div>
 <div class="attrib-title-row"><h2 id="attributes-title">PLAYER <span>ATTRIBUTES</span></h2><span class="subtitle-chip">BASED ON QUESTS</span></div>
 <p class="attrib-description">Stats grow through the real quests you complete. Each attribute starts at 10.</p>
 <div class="attribute-grid">
-<div class="attribute"><span class="attr-icon">⚔</span><div class="attr-main"><span>STRENGTH <small>FITNESS</small></span><div class="attr-track"><i id="attr-str-bar"></i></div></div><strong id="attr-str">10</strong></div>
-<div class="attribute"><span class="attr-icon">✧</span><div class="attr-main"><span>INTELLIGENCE <small>FOCUS</small></span><div class="attr-track"><i id="attr-int-bar"></i></div></div><strong id="attr-int">10</strong></div>
-<div class="attribute"><span class="attr-icon">◇</span><div class="attr-main"><span>CRAFT <small>CREATION</small></span><div class="attr-track"><i id="attr-crf-bar"></i></div></div><strong id="attr-crf">10</strong></div>
-<div class="attribute"><span class="attr-icon">✴</span><div class="attr-main"><span>WILLPOWER <small>MIND</small></span><div class="attr-track"><i id="attr-wil-bar"></i></div></div><strong id="attr-wil">10</strong></div>
+<div class="attribute"><span class="attr-icon"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/><path d="M6.5 3 3 6.5M17.5 3 21 6.5M3 17.5 6.5 21M21 17.5 17.5 21"/></svg></span><div class="attr-main"><span>STRENGTH <small>FITNESS</small></span><div class="attr-track"><i id="attr-str-bar"></i></div></div><strong id="attr-str">10</strong></div>
+<div class="attribute"><span class="attr-icon"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 14.6 9.4 22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z"/></svg></span><div class="attr-main"><span>INTELLIGENCE <small>FOCUS</small></span><div class="attr-track"><i id="attr-int-bar"></i></div></div><strong id="attr-int">10</strong></div>
+<div class="attribute"><span class="attr-icon"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></span><div class="attr-main"><span>CRAFT <small>CREATION</small></span><div class="attr-track"><i id="attr-crf-bar"></i></div></div><strong id="attr-crf">10</strong></div>
+<div class="attribute"><span class="attr-icon"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7V2Z"/></svg></span><div class="attr-main"><span>WILLPOWER <small>MIND</small></span><div class="attr-track"><i id="attr-wil-bar"></i></div></div><strong id="attr-wil">10</strong></div>
 </div>
 </section>
       <div class="profile-details holo-panel"><div><small>HUNTER TITLE</small><strong id="current-title">NOVICE CHALLENGER</strong></div><div><small>CLASSIFICATION</small><strong id="current-class">QUESTBOUND HUMAN</strong></div></div>
-      <button class="settings-cta" id="manage-button" type="button"><span>⚙</span> PROFILE, SETTINGS & BACKUPS <span>→</span></button>
-      <p class="screen-footnote">THE SYSTEM // VERSION 0.4.6</p>
+      <button class="settings-cta" id="manage-button" type="button"><span><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z"/><circle cx="12" cy="11.2" r="3.1"/></svg></span> PROFILE, SETTINGS & BACKUPS <span>→</span></button>
+      <p class="screen-footnote">THE SYSTEM // VERSION 0.4.7</p>
       </div>
     </section>
   </div>
@@ -157,7 +170,7 @@
 </dialog>
  <dialog class="modal" id="settings-dialog">
 <div class="modal-card">
-<div class="dialog-header"><span class="kicker">[ SYSTEM CONFIGURATION ]</span><span class="dialog-deco">⚙</span></div>
+<div class="dialog-header"><span class="kicker">[ SYSTEM CONFIGURATION ]</span><span class="dialog-deco"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z"/><circle cx="12" cy="11.2" r="3.1"/></svg></span></div>
 <h2>PROFILE &amp; SETTINGS</h2>
 <label>HUNTER NAME<input autocomplete="nickname" id="profile-name" maxlength="28" placeholder="PLAYER 01"/></label>
 <button class="wide-action" id="save-profile" type="button">✧ SAVE HUNTER NAME</button>

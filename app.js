@@ -405,27 +405,63 @@ const QUOTES = [
   { text: "Learning becomes power when it changes what you can do.", author: "THE SYSTEM", source: "LEARNING" },
   { text: "Progress rewards adaptation more than stubbornness.", author: "THE SYSTEM", source: "STRATEGY" },
 ];
+
+// Outlined iconography is the same on every platform, without emoji fallback.
+const ICON_PATHS = {"diamond": "<path d=\"M12 2 22 12 12 22 2 12 12 2Z\"/><path d=\"M12 5.5 18.5 12 12 18.5 5.5 12Z\" opacity=\".45\"/>", "spark": "<path d=\"M12 2 14.6 9.4 22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z\"/>", "bolt": "<path d=\"m13 2-9 12h7l-1 8 10-12h-7V2Z\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6v6l4 2\"/><path d=\"M12 1v2M12 21v2\"/>", "crossed": "<path d=\"M4 4l16 16M20 4 4 20\"/><path d=\"M6.5 3 3 6.5M17.5 3 21 6.5M3 17.5 6.5 21M21 17.5 17.5 21\"/>", "book": "<path d=\"M12 6c-2.8-1.8-6-2.2-9-1.5v14c3-.7 6.2-.3 9 1.5 2.8-1.8 6-2.2 9-1.5v-14c-3-.7-6.2-.3-9 1.5Z\"/><path d=\"M12 6v14\"/>", "weight": "<path d=\"M2 9v6M5 7v10M8 6v12M16 6v12M19 7v10M22 9v6M8 12h8\"/>", "code": "<path d=\"m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18\"/>", "brain": "<path d=\"M12 5c-3-4-8-1.5-8 2 0 1-2 2.2-2 5 0 2 1.3 4 3.5 4.4C5 20 9 22 12 19V5ZM12 5c3-4 8-1.5 8 2 0 1 2 2.2 2 5 0 2-1.3 4-3.5 4.4.5 3.6-3.5 5.6-6.5 2.6V5Z\"/><path d=\"M7 9c2-.6 3 0 3 2M17 9c-2-.6-3 0-3 2M8 15l2-1m6 0-2-1\"/>", "gear": "<path d=\"M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z\"/><circle cx=\"12\" cy=\"11.2\" r=\"3.1\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m7 12 3.1 3 6.9-7\"/>", "edit": "<path d=\"m4 16-.5 4.5L8 20l11.5-11.5-4-4L4 16Z\"/><path d=\"m13.5 6.5 4 4\"/>", "close": "<path d=\"M5 5l14 14M19 5 5 19\"/>", "arrow": "<path d=\"M3 12h17m-7-7 7 7-7 7\"/>", "rotate": "<path d=\"M20 7v5h-5M4 17v-5h5\"/><path d=\"M5.7 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.3-3\"/>", "alert": "<path d=\"M12 2 2 21h20L12 2Z\"/><path d=\"M12 8v6m0 3v1\"/>"};
+function systemIcon(name) {
+  const paths = ICON_PATHS[name] || ICON_PATHS.diamond;
+  return `<svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
+
 let quoteDay = '';
 let quoteIndex = 0;
+let quoteAnimating = false;
+let quoteChangeTimer = null;
 function renderQuote(rotate = false) {
   const day = today();
-  if (day !== quoteDay) {
+  const firstQuote = quoteDay === '';
+  const newDay = day !== quoteDay;
+  if (newDay) {
     quoteDay = day;
-    // The date is LOCAL, but use UTC only for converting the date to a stable
-    // whole-day index, avoiding daylight-saving offset problems.
     const [y, m, d] = day.split('-').map(Number);
     const dayNumber = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
-    // One quote per local date, no repeats across 365 consecutive days.
-    // Unlike a 365-date calendar, this also handles leap days without skipping.
     quoteIndex = ((dayNumber % QUOTES.length) + QUOTES.length) % QUOTES.length;
   } else if (rotate) {
+    if (quoteAnimating) return;
     quoteIndex = (quoteIndex + 1) % QUOTES.length;
+  } else return; // Do not re-trigger a transition on unrelated app renders.
+  const update = () => {
+    const q = QUOTES[quoteIndex];
+    $('quote-text').textContent = q.text;
+    $('quote-text').dataset.echo = q.text;
+    $('quote-author').textContent = `— ${q.author}`;
+    $('quote-category').textContent = q.source;
+  };
+  if (firstQuote || !effectsEnabled || motionReduced.matches || document.hidden) {
+    clearTimeout(quoteChangeTimer);
+    quoteAnimating = false;
+    $('quote-line').classList.remove('quote-out', 'quote-in');
+    update();
+    return;
   }
-  const q = QUOTES[quoteIndex];
-  $('quote-text').textContent = q.text;
-  $('quote-author').textContent = `— ${q.author}`;
-  $('quote-category').textContent = q.source;
+  quoteAnimating = true;
+  const line = $('quote-line');
+  line.classList.remove('quote-in', 'quote-out');
+  void line.offsetWidth;
+  line.classList.add('quote-out');
+  interferencePulse(); // Global scan interference without overriding quote swap keyframes.
+  quoteChangeTimer = setTimeout(() => {
+    update();
+    line.classList.remove('quote-out');
+    void line.offsetWidth;
+    line.classList.add('quote-in');
+    quoteChangeTimer = setTimeout(() => {
+      line.classList.remove('quote-in');
+      quoteAnimating = false;
+    }, 390);
+  }, 175);
 }
+
 function normalizeTarget(value, fallback = 1) { const n = Number(value); return Number.isFinite(n) && n >= 1 ? Math.max(1, Math.min(100000, Math.round(n))) : fallback; }
 function progressValue(quest, date = today()) {
   const explicit = state.progress?.[date]?.[quest.id];
@@ -613,7 +649,16 @@ function navigateTo(view, { quiet = false } = {}) {
   });
   // Keep each screen's independent list position when switching tabs.
   // The outer app viewport is intentionally non-scrollable.
-  if (!quiet) interferencePulse(document.querySelector(`#screen-${view} .holo-panel`));
+  if (!quiet) {
+    const screen = document.getElementById(`screen-${view}`);
+    screen.classList.remove('view-materialize');
+    void screen.offsetWidth;
+    screen.classList.add('view-materialize');
+    setTimeout(() => screen.classList.remove('view-materialize'), 710);
+    if (effectsEnabled && !motionReduced.matches) {
+      setTimeout(() => interferencePulse(screen.querySelector('.holo-panel')), 170);
+    }
+  }
 }
 function closeAnimated(dialog) {
   return new Promise(resolve => {
@@ -681,10 +726,10 @@ function updateDailyCountdown(now = new Date()) {
     note = 'NO QUESTS ASSIGNED'; status = 'NO ACTIVE QUESTS · NEXT RESET';
   } else if (snapshot.urgency === 'critical') {
     note = `${snapshot.remaining} TO FINISH · FINAL HOUR`;
-    status = '⚠ FINAL HOUR · COMPLETE YOUR MISSIONS';
+    status = 'FINAL HOUR · COMPLETE YOUR MISSIONS';
   } else if (snapshot.urgency === 'warning') {
     note = `${snapshot.remaining} TO FINISH · TIME RUNNING LOW`;
-    status = '⚠ DEADLINE APPROACHING · MIDNIGHT';
+    status = 'DEADLINE APPROACHING · MIDNIGHT';
   } else {
     note = `${snapshot.remaining} QUEST${snapshot.remaining === 1 ? '' : 'S'} REMAIN`;
     status = 'DAILY QUESTS RESET AT MIDNIGHT';
@@ -741,11 +786,11 @@ function render() {
     const increment = Math.max(1, Math.min(q.target, q.step));
     return `<article class="quest quest-counter ${finished ? 'is-done' : ''}" data-quest-id="${safe(q.id)}">
       <div class="quest-topline">
-        <div class="quest-icon" aria-hidden="true">${CATEGORIES[q.category] || '◇'}</div>
+        <div class="quest-icon" aria-hidden="true">${systemIcon(({focus:'book',fitness:'weight',craft:'code',mind:'brain'})[q.category] || 'diamond')}</div>
         <div class="quest-main"><div class="quest-title">${safe(q.title)}</div><div class="quest-detail">${safe(q.detail)}</div></div>
         <div class="quest-meta"><div class="quest-xp">${finished ? '✓ ' : '+'}${q.xp} XP</div><div class="quest-edit-tools">
-           <button class="mini-action" type="button" data-action="edit" data-id="${safe(q.id)}" aria-label="Edit ${safe(q.title)}" title="Edit quest">✎</button>
-           <button class="mini-action" type="button" data-action="delete" data-id="${safe(q.id)}" aria-label="Delete ${safe(q.title)}" title="Delete quest">×</button>
+           <button class="mini-action" type="button" data-action="edit" data-id="${safe(q.id)}" aria-label="Edit ${safe(q.title)}" title="Edit quest">${systemIcon("edit")}</button>
+           <button class="mini-action" type="button" data-action="delete" data-id="${safe(q.id)}" aria-label="Delete ${safe(q.title)}" title="Delete quest">${systemIcon("close")}</button>
         </div></div>
       </div>
       <div class="quest-progress-row">
@@ -976,7 +1021,9 @@ function displayNextSystemEvent() {
   $('event-title').textContent = data.title;
   $('event-description').textContent = data.message;
   $('event-reward').textContent = data.reward;
-  $('event-icon').textContent = data.icon;
+  $('event-icon').innerHTML = systemIcon(
+    data.type === 'QUEST COMPLETE' || data.type === 'ALL OBJECTIVES CLEARED' ? 'check' :
+    data.type === 'LEVEL INCREASED' || data.type === 'RANK PROMOTION' ? 'spark' : 'alert');
   if (!$('system-event').open) $('system-event').showModal();
   interferencePulse($('system-event').querySelector('.event-panel'));
   $('event-close').focus();
@@ -1052,6 +1099,42 @@ function updateParticles() {
   } else drawParticles();
 }
 
+
+let bootFinished = false;
+let briefingAfterBoot = null;
+function finishBoot() {
+  if (bootFinished) return;
+  bootFinished = true;
+  clearTimeout(briefingAfterBoot);
+  const intro = $('boot-screen');
+  if (!intro) return;
+  if (motionReduced.matches || !effectsEnabled) {
+    intro.hidden = true;
+    document.body.classList.remove('booting');
+    document.body.classList.add('boot-done');
+    maybeShowDailyQuestEvent();
+    return;
+  }
+  intro.classList.add('boot-exit');
+  document.body.classList.add('boot-reveal');
+  setTimeout(() => {
+    intro.hidden = true;
+    document.body.classList.remove('booting', 'boot-reveal');
+    document.body.classList.add('boot-done');
+    maybeShowDailyQuestEvent();
+  }, 650);
+}
+function beginBoot() {
+  const name = (state.profile?.name || 'PLAYER 01').trim().toUpperCase();
+  $('boot-player-name').textContent = name;
+  $('boot-skip').addEventListener('click', finishBoot, { once:true });
+  if (motionReduced.matches || !effectsEnabled) {
+    setTimeout(finishBoot, 170);
+  } else {
+    briefingAfterBoot = setTimeout(finishBoot, 1850);
+  }
+}
+
 async function init() {
   try {
     db = await openDB();
@@ -1091,7 +1174,7 @@ async function init() {
     }
   });
   navigateTo('home', { quiet: true });
-  setTimeout(maybeShowDailyQuestEvent, 500);
+  beginBoot();
   setInterval(() => {
     if (!effectsEnabled || motionReduced.matches || document.hidden ||
         $('system-event').open || $('quest-dialog').open || $('settings-dialog').open) return;

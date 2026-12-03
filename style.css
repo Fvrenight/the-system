@@ -558,3 +558,104 @@ body:not(.effects-off) .deadline-strip[data-urgency="critical"]{animation:deadli
   #screen-home{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   #screen-home .screen-footnote{display:none}
 }
+
+
+/* ===== v0.4.7 / iPhone 16 responsive shell + holographic navigation ===== */
+.system-icon{display:inline-block;width:1.15em;height:1.15em;flex:none;vertical-align:-.16em;stroke:currentColor;fill:none;filter:drop-shadow(0 0 5px rgba(77,193,255,.25))}
+.brand-mark .system-icon{width:30px;height:30px;stroke-width:1.6}
+.metric-sigil .system-icon{width:23px;height:23px}
+.rank-emblem .system-icon{width:20px;height:20px}
+.profile-emblem .system-icon{width:38px;height:38px}
+.next-mission-icon .system-icon{width:28px;height:28px}
+.next-mission-arrow .system-icon{width:21px;height:21px}
+.deadline-sigil .system-icon{width:22px;height:22px}
+.attr-icon .system-icon{width:21px;height:21px}
+.settings-cta .system-icon{width:20px;height:20px}
+.dialog-deco .system-icon{width:23px;height:23px}
+.quest-icon .system-icon{width:24px;height:24px}
+.mini-action .system-icon{width:15px;height:15px}
+.event-icon .system-icon{width:57px;height:57px;filter:drop-shadow(0 0 12px #4bc9ff)}
+.quote-card-bottom button .system-icon{width:16px;height:16px}
+
+/* The app stays fixed, while Home is *independently* scrollable for long quotes. */
+#screen-home{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(98,218,255,.35) transparent;padding-bottom:32px;}
+#screen-home::-webkit-scrollbar{width:3px}
+#screen-home::-webkit-scrollbar-thumb{background:rgba(98,218,255,.4)}
+#screen-home .screen-footnote{margin-top:8px;padding-bottom:4px}
+.quote-line p{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-style:normal!important;font-size:13px;font-weight:650;line-height:1.5;letter-spacing:.05px;position:relative;text-shadow:0 0 9px rgba(91,203,255,.16)}
+.quote-line{position:relative;will-change:transform,filter,opacity}
+.quote-line p::before,.quote-line p::after{content:attr(data-echo);position:absolute;inset:0;opacity:0;pointer-events:none;white-space:normal;color:#9cf3ff;overflow:hidden}
+.quote-line.quote-out{animation:quoteShatterOut .18s steps(3,end) both}
+.quote-line.quote-in{animation:quoteReconstruct .38s cubic-bezier(.16,.85,.24,1) both}
+.quote-line.quote-out p::before,.quote-line.quote-in p::before{animation:quoteEchoLeft .28s steps(2,end) both}
+.quote-line.quote-out p::after,.quote-line.quote-in p::after{animation:quoteEchoRight .34s steps(2,end) both;color:#4886ff}
+@keyframes quoteShatterOut{0%{opacity:1;filter:none;transform:none}38%{opacity:.8;filter:brightness(1.75);transform:translateX(4px) skewX(3deg)}72%{opacity:.5;filter:blur(1px);transform:translateX(-5px) scaleY(.93)}100%{opacity:0;transform:translateX(9px) scaleY(.6);filter:blur(4px)}}
+@keyframes quoteReconstruct{0%{opacity:0;transform:translateX(-12px) scaleY(.7);filter:blur(5px) brightness(2)}30%{opacity:.6;transform:translateX(4px) skewX(-3deg)}63%{opacity:1;transform:translateX(-2px);filter:brightness(1.4)}100%{transform:none;filter:none;opacity:1}}
+@keyframes quoteEchoLeft{0%,100%{opacity:0;transform:none;clip-path:inset(0 0 100% 0)}25%{opacity:.85;transform:translateX(-5px);clip-path:inset(0 0 55% 0)}70%{opacity:.65;transform:translateX(6px);clip-path:inset(47% 0 12% 0)}}
+@keyframes quoteEchoRight{0%,100%{opacity:0;transform:none;clip-path:inset(0 0 100% 0)}30%{opacity:.75;transform:translateX(6px);clip-path:inset(60% 0 17% 0)}65%{opacity:.6;transform:translateX(-5px);clip-path:inset(14% 0 68% 0)}}
+
+/* Each destination materializes in stacked hologram slices, not just a screen flicker. */
+.app-screen.is-current{animation:holoScreenRise .5s cubic-bezier(.15,.8,.25,1) both}
+.app-screen.view-materialize > *{animation:holoPanelRise .48s cubic-bezier(.16,.84,.28,1) both}
+.app-screen.view-materialize > :nth-child(1){animation-delay:0ms}
+.app-screen.view-materialize > :nth-child(2){animation-delay:45ms}
+.app-screen.view-materialize > :nth-child(3){animation-delay:90ms}
+.app-screen.view-materialize > :nth-child(4){animation-delay:135ms}
+.app-screen.view-materialize > :nth-child(5){animation-delay:165ms}
+.app-screen.view-materialize > :nth-child(n+6){animation-delay:195ms}
+@keyframes holoScreenRise{0%{opacity:0;filter:brightness(2) blur(4px);transform:translateY(8px) scaleY(.96)}38%{opacity:.8;filter:brightness(1.5) blur(1px)}70%{transform:translateY(-1px) scaleY(1.01)}100%{opacity:1;filter:none;transform:none}}
+@keyframes holoPanelRise{0%{opacity:0;clip-path:inset(40% 0 50% 0);transform:translateY(13px) scale(.985);filter:blur(6px) brightness(2)}35%{opacity:.75;clip-path:inset(13% 0 10% 0);filter:brightness(1.8) blur(1px)}70%{transform:translateY(-2px) scale(1.005);filter:brightness(1.22)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:none;filter:none}}
+
+/* iPhone 16 / Plus / Pro: safe-area aware header and navigation, no width overflow. */
+.app-shell{height:100dvh;max-height:100dvh;padding:max(12px,env(safe-area-inset-top,0px)) max(13px,env(safe-area-inset-right,0px)) calc(76px + env(safe-area-inset-bottom,0px)) max(13px,env(safe-area-inset-left,0px));overflow:hidden;}
+.compact-topbar{min-width:0;flex:none;gap:7px;margin-bottom:0;padding:0 1px 10px;}
+.compact-topbar .brand{min-width:0;gap:9px}
+.compact-topbar .brand-copy{min-width:0}
+.compact-topbar .brand-copy strong{white-space:nowrap;font-size:clamp(15px,4.3vw,20px);letter-spacing:1.1px}
+.compact-topbar .micro-text{font-size:clamp(6px,1.9vw,8px);letter-spacing:.8px;white-space:nowrap}
+.compact-topbar .brand-mark{width:37px;height:37px;flex:none}
+.compact-topbar .system-online{flex:none;font-size:8px;letter-spacing:.5px;padding:8px 9px}
+.bottom-nav{left:0;transform:none;width:100%;max-width:none;height:calc(65px + env(safe-area-inset-bottom,0px));padding:5px max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));box-sizing:border-box;}
+.nav-track{width:100%;max-width:520px;margin:0 auto;gap:4px;}
+.nav-tab{min-width:0;min-height:52px;padding:4px 2px;gap:1px}
+.nav-icon{height:23px}
+.nav-icon svg{width:21px;height:21px}
+.nav-label{font-size:10px;letter-spacing:.35px;line-height:1.25}
+@media(max-width:380px){.compact-topbar .brand-mark{height:33px;width:33px}.compact-topbar .brand-copy strong{font-size:15px}.compact-topbar .system-online{padding:7px 6px}.nav-label{font-size:9px}.nav-tab{gap:0}}
+@media(max-height:730px){.app-shell{padding-top:max(9px,env(safe-area-inset-top,0px))}.compact-topbar{padding-bottom:6px}}
+
+/* Boot: welcome, player name, then an intentional glitch-dissolve into the HUD. */
+.boot-screen{position:fixed;inset:0;z-index:120;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,rgba(7,43,80,.9),rgba(2,12,31,.99) 65%),#020918;border-top:2px solid #69dfff;box-shadow:inset 0 0 110px rgba(24,125,255,.18);}
+.boot-screen[hidden]{display:none!important}
+.boot-screen::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(92,213,255,.055) 6px,transparent 7px),repeating-linear-gradient(114deg,transparent 0 44px,rgba(70,156,255,.03) 45px,transparent 46px);animation:bootDrift 9s linear infinite}
+.boot-screen::after{content:"";position:absolute;left:-10%;right:-10%;top:34%;height:2px;background:rgba(136,243,255,.7);box-shadow:0 0 24px rgba(54,171,255,.8),0 0 58px rgba(54,171,255,.5);animation:bootScan 1.45s ease-in-out infinite}
+.boot-content{position:relative;text-align:center;padding:25px 18px;width:min(94vw,590px);border:1px solid rgba(88,188,255,.3);box-shadow:0 0 35px rgba(24,128,255,.12),inset 0 0 45px rgba(26,132,255,.06);background:rgba(4,24,47,.55);animation:bootMaterialize .8s ease both}
+.boot-seal{width:72px;height:72px;margin:0 auto 20px;display:grid;place-items:center;border:1px solid #70deff;clip-path:polygon(24% 0,76% 0,100% 24%,100% 76%,76% 100%,24% 100%,0 76%,0 24%);background:rgba(31,118,196,.18);box-shadow:0 0 30px rgba(40,156,255,.25)}
+.boot-seal .system-icon{width:42px;height:42px;color:#a7f2ff;filter:drop-shadow(0 0 9px #45caff)}
+.boot-kicker{font-size:10px;letter-spacing:3px;color:#72c8ed;font-weight:850;margin:0 0 20px}
+.boot-title{font-size:clamp(23px,5vw,43px);letter-spacing:1.2px;color:#eafaff;line-height:1.25;text-shadow:0 0 20px rgba(77,207,255,.33);font-weight:900;overflow-wrap:anywhere;margin:0}
+.boot-title #boot-player-name{color:#77e5ff;text-shadow:0 0 19px rgba(73,188,255,.52)}
+.boot-cursor{display:inline;color:#b1faff;animation:cursorBlink .7s steps(1,end) infinite}
+.boot-subtitle{font-size:10px;letter-spacing:2px;color:#95bad0;margin:17px 0 22px}
+.boot-progress{margin:0 auto 11px;height:3px;width:min(300px,90%);background:#123351;overflow:hidden}
+.boot-progress span{display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#268fee,#8ef8ff);box-shadow:0 0 12px #46c8ff;animation:bootFill 1.8s linear both}
+.boot-status{font-size:9px;letter-spacing:1.4px;color:#76b8d6;margin:0;font-weight:850}
+.boot-status span{color:#c3f9ff}
+.boot-skip{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));padding:10px 12px;border:1px solid rgba(77,160,216,.45);color:#8bd5f1;background:rgba(10,43,70,.65);font-size:10px;letter-spacing:1.2px;font-weight:850;z-index:2}
+.boot-screen.boot-exit{animation:bootCollapse .64s cubic-bezier(.51,.1,.24,1) both;pointer-events:none}
+.boot-screen.boot-exit .boot-content{animation:bootContentTear .49s steps(4,end) both}
+body.booting .app-shell,body.booting .bottom-nav{opacity:.2}
+body.boot-reveal .app-shell,body.boot-reveal .bottom-nav{animation:appBootReveal .6s ease both}
+body.boot-done .app-shell,body.boot-done .bottom-nav{opacity:1}
+@keyframes bootMaterialize{from{opacity:0;transform:scaleY(.85);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes bootScan{0%,100%{transform:translateY(-125px);opacity:.22}50%{transform:translateY(135px);opacity:.65}}
+@keyframes bootDrift{to{transform:translateY(-50px)}}
+@keyframes bootFill{to{transform:scaleX(1)}}
+@keyframes cursorBlink{0%,45%{opacity:1}46%,100%{opacity:0}}
+@keyframes bootContentTear{0%{opacity:1;transform:none;filter:none}23%{filter:brightness(1.8);transform:translateX(5px) skewX(3deg)}47%{transform:translateX(-7px) skewX(-4deg);clip-path:inset(16% 0 20% 0)}73%{opacity:.75;transform:scaleY(.85) skewX(6deg)}100%{opacity:0;transform:scaleY(.03) skewX(13deg);filter:blur(6px)}}
+@keyframes bootCollapse{0%{opacity:1;clip-path:inset(0 0 0 0)}24%{opacity:1;filter:brightness(1.75)}52%{clip-path:inset(21% 0 29% 0);filter:brightness(2)}75%{opacity:.6;clip-path:inset(42% 0 45% 0)}100%{opacity:0;clip-path:inset(50% 0 50% 0);visibility:hidden}}
+@keyframes appBootReveal{from{opacity:.15;filter:brightness(2) blur(9px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+
+body.effects-off .boot-screen::before,body.effects-off .boot-screen::after{animation:none!important}
+body.effects-off .quote-line.quote-out,body.effects-off .quote-line.quote-in{animation:none!important}
+@media(prefers-reduced-motion:reduce){.boot-screen,.boot-screen *,.quote-line,.quote-line *,.app-screen.is-current,.app-screen.view-materialize > *{animation:none!important;transition:none!important}}
