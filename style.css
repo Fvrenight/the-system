@@ -84,3 +84,477 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
 @keyframes softSweep{0%,70%,100%{transform:translateX(-110%)}84%{transform:translateX(120%)}}
 @media(max-width:960px){.system-brief-grid{grid-template-columns:1fr}.brief-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:510px){.system-brief-grid{gap:12px;margin-bottom:16px}.brief-panel{padding:17px 15px 18px}.brief-grid{grid-template-columns:1fr;gap:8px}.brief-cell strong{font-size:15px}.threat-title{font-size:20px}.quest-notice{padding:14px 13px 13px}.quest-notice-head{font-size:11px;letter-spacing:1px}.quest-notice-head span{width:26px;height:26px}.quest-notice p{font-size:12px}.penalty-warning{font-size:10px;padding:10px 11px}.frame-edges i{width:34px;height:34px}#xp-float{font-size:24px}}
+
+/* =============================================================
+   THE SYSTEM 0.4: focused four-screen home-screen app experience
+   ============================================================= */
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body { overscroll-behavior: none; }
+.app-shell {
+  height: 100dvh; max-width: 690px; width: 100%;
+  margin: 0 auto; padding: max(18px,env(safe-area-inset-top)) 20px calc(80px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.compact-topbar { flex: none; margin-bottom: 0; padding: 0 6px 17px; }
+.compact-topbar .brand-mark { width: 44px; height: 44px; }
+.compact-topbar .brand-mark span { font-size: 30px; }
+.compact-topbar .brand-copy strong { font-size: 19px; letter-spacing: 2.1px; }
+.compact-topbar .micro-text { font-size: 8px; letter-spacing: 1.8px; }
+.compact-topbar .system-online { font-size: 9px; padding: 9px 13px; letter-spacing: 1.7px; }
+.screens {
+  min-height: 0; flex: 1 1 auto; overflow-y: auto; overflow-x: hidden;
+  scrollbar-width: none; -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+  position: relative; mask-image: linear-gradient(180deg,#000 0%,#000 96%,transparent 100%);
+}
+.screens::-webkit-scrollbar { display: none; }
+.app-screen { display: block; min-height: 100%; padding: 4px 6px 26px; }
+.app-screen.is-current { animation: screenMaterialize .32s cubic-bezier(.2,.75,.2,1) both; }
+.screen-eyebrow {
+  display: flex; justify-content: space-between; gap: 8px; align-items: center;
+  font-size: 10px; font-weight: 800; letter-spacing: 1.8px;
+  color: #7dcbea; padding: 8px 0 14px;
+}
+.screen-eyebrow span:last-child { color: #598db3; font-size: 9px; letter-spacing: 1.1px; }
+.screen-heading { margin: 10px 0 23px; }
+.screen-heading h1 { font-size: clamp(25px,5vw,33px); line-height: 1.13; color: #e7f8ff; margin: 0 0 9px; letter-spacing: .6px; }
+.screen-heading h1 span { color: #75dfff; text-shadow: 0 0 21px rgba(58,177,255,.35); }
+.screen-heading p { color: #8db8d0; font-size: 13px; line-height: 1.6; margin: 0; }
+.screen-footnote { text-align:center; font-size: 8px; font-weight: 800; letter-spacing: 1.8px; color:#4a799c; margin: 20px 0; }
+
+/* Focused home: identity, experience, a single mission action */
+#screen-home .status-panel { padding: 22px 24px 0; }
+#screen-home .status-primary { margin: 21px 0 22px; }
+#screen-home .player-identity h1 { margin: 8px 0 15px; font-size: clamp(27px,5vw,38px); line-height: 1.12; }
+#screen-home .hero-subtitle { margin-top: 14px; max-width: 350px; }
+#screen-home .ascension-ring { width: 147px; height: 147px; }
+#screen-home .ring-inner strong { font-size: 51px; }
+#screen-home .xp-zone { padding-bottom: 14px; }
+#screen-home .metrics { margin: 13px 0 16px; gap: 10px; }
+#screen-home .metric { min-height: 88px; padding: 12px 4px 11px; gap: 4px; }
+#screen-home .metric .metric-sigil { font-size: 19px; }
+#screen-home .metric strong { font-size: 23px; }
+#screen-home .metric > span:last-child { font-size: 8px; letter-spacing: .8px; }
+.next-mission {
+  width: 100%; color:#d8faff; text-align: left; padding: 18px 20px;
+  display: flex; align-items: center; gap: 15px; cursor: pointer;
+  border: 1px solid rgba(110,224,255,.6);
+  background: linear-gradient(110deg,rgba(13,71,111,.54),rgba(4,25,53,.92));
+  box-shadow: 0 0 20px rgba(31,146,255,.12),inset 0 0 25px rgba(38,165,248,.1);
+}
+.next-mission-icon { font-size: 29px; color: #90ecff; text-shadow:0 0 15px #3ccaff; }
+.next-mission-copy { display:flex; flex-direction:column; gap:5px; flex:1; min-width:0; }
+.next-mission-copy small { font-size: 9px; font-weight: 800; letter-spacing: 1.35px; color:#7fbadb; }
+.next-mission-copy strong { font-size: 15px; letter-spacing: 1px; }
+.next-mission-arrow { font-size:24px; color:#8ef3ff; }
+.next-mission:active { transform: scale(.985); }
+
+/* Single-purpose quests screen */
+#screen-quests .quests-section { margin-top: 0; padding-top: 0; }
+#screen-quests .quest-head { margin: 4px 0 23px; }
+#screen-quests .quest-head h2 { font-size: clamp(28px,5vw,34px); }
+#screen-quests .quest-head p { line-height:1.5; }
+#screen-quests .quest-list { padding-bottom:15px; }
+#screen-quests .quest { min-height: 92px; }
+#screen-quests .quest-meter { margin-bottom: 17px; }
+
+/* Record screen: one concise metric and two sections */
+.record-summary {
+  margin-bottom: 17px; padding: 19px 22px; display:grid; grid-template-columns: 1fr auto;
+  align-items:center; row-gap:6px;
+}
+.record-summary > span:first-child { grid-column: 1; font-size: 10px; letter-spacing:1.6px; font-weight:800; color:#80b7d7; }
+.record-summary strong { grid-column: 1; font-size:33px; line-height:1.1; color:#d8faff; text-shadow:0 0 19px rgba(43,187,255,.32); }
+.record-summary > span:last-child { grid-column:2; grid-row:1 / 3; font-size:9px; font-weight:800; letter-spacing:1.1px; color:#7beaff; }
+#screen-record .history, #screen-record .rank-path { margin: 0 0 17px; }
+#screen-record .rank-path { padding-bottom:24px; }
+
+/* Profile: personal identity / stats / settings, no repeated dashboard */
+.profile-summary {
+  display: flex; align-items:center; gap:17px; padding:21px 20px; margin:0 0 15px;
+}
+.profile-emblem { width:65px; height:65px; flex:none; display:grid; place-items:center; font-size:43px;
+  color:#a6eeff; border:1px solid rgba(109,225,255,.63); background:radial-gradient(circle,#12406b,#06162b);
+  box-shadow: 0 0 22px rgba(30,154,255,.2), inset 0 0 19px rgba(60,177,255,.2);
+  clip-path: polygon(26% 0,74% 0,100% 26%,100% 74%,74% 100%,26% 100%,0 74%,0 26%);
+}
+.profile-summary > div:last-child { display:flex;flex-direction:column;gap:5px;min-width:0; }
+.profile-summary small,.profile-details small {font-size:9px;letter-spacing:1.6px;color:#73a6c5;font-weight:800;}
+.profile-summary strong {font-size:23px;overflow-wrap:anywhere;color:#effaff;}
+.profile-summary > div:last-child span {color:#7de4ff;font-size:11px;letter-spacing:1.2px;font-weight:800;}
+#screen-profile .attributes { margin:0 0 15px; }
+.profile-details {display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:15px;}
+.profile-details > div {display:flex;flex-direction:column;gap:9px;padding:17px 16px;min-width:0;}
+.profile-details > div:first-child {border-right:1px solid rgba(89,170,215,.25);}
+.profile-details strong {font-size:13px;overflow-wrap:anywhere;color:#e2f9ff;line-height:1.5;}
+.settings-cta {display:flex;gap:14px;align-items:center;justify-content:space-between;width:100%;padding:17px 18px;
+  background:rgba(13,57,92,.53);border:1px solid #3c93c7;color:#b6f0ff;font-weight:800;font-size:11px;letter-spacing:1.2px;
+  box-shadow:inset 0 0 21px rgba(49,169,255,.1);text-align:left;}
+.settings-cta:hover {border-color:#86eaff;background:rgba(16,78,119,.58);}
+
+/* Native-like thumb navigation, fixed above iPhone home indicator */
+.bottom-nav {
+  position:fixed; z-index:22; bottom:0; left:50%; transform:translateX(-50%);
+  width:min(100%,690px); height:calc(74px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(3,17,39,.93),rgba(2,8,23,.99));
+  border-top:1px solid rgba(97,210,255,.5);
+  box-shadow:0 -7px 34px rgba(4,112,215,.16), 0 -1px 0 rgba(93,209,255,.16);
+  padding:6px 16px env(safe-area-inset-bottom);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.bottom-nav::before {content:"";position:absolute;left:7%;right:7%;top:-2px;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(112,221,255,.7),transparent);box-shadow:0 0 12px rgba(75,190,255,.3);}
+.nav-track {height:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.nav-tab {position:relative;background:transparent;color:#648dad;border:1px solid transparent;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 4px 4px;min-width:0;}
+.nav-icon {display:grid;place-items:center;height:26px;transition:filter .2s,transform .2s;}
+.nav-label {font-size:10px;letter-spacing:1px;font-weight:750;}
+.nav-tab.is-active {color:#b6f5ff;border-color:rgba(65,179,251,.28);background:linear-gradient(180deg,rgba(15,93,151,.27),rgba(7,37,80,.1));}
+.nav-tab.is-active::before {content:"";position:absolute;top:-7px;left:28%;right:28%;height:2px;background:#76e5ff;box-shadow:0 0 12px #50bbff,0 0 20px rgba(55,165,255,.5);}
+.nav-tab.is-active .nav-icon {filter:drop-shadow(0 0 7px #3ac1ff);transform:translateY(-1px);}
+.nav-tab:focus-visible {outline-offset: -2px;}
+
+/* Deliberate digital distortion — bursts on transitions, not constant shaking */
+.interference {position:fixed;z-index:12;inset:0;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(180deg,transparent 0 3px,rgba(105,232,255,.19) 4px,transparent 7px),
+  linear-gradient(100deg,transparent 15%,rgba(70,196,255,.13) 45%,transparent 70%);
+  background-size:100% 100%;mix-blend-mode:screen;}
+body.interference-on .interference {animation:signalInterference .32s steps(3,end) both;}
+.glitch-now {animation:interfaceTear .32s steps(3,end) both!important;}
+.glitch-now::before {z-index:3!important;inset:0!important;background:repeating-linear-gradient(170deg,
+  transparent 0 29px,rgba(140,241,255,.14) 30px,transparent 32px)!important;
+  mix-blend-mode:screen;animation:signalSlices .32s steps(2,end) both;}
+@keyframes screenMaterialize {from{opacity:.18;filter:blur(4px) brightness(1.6);transform:translateY(10px) scale(.993)}to{opacity:1;filter:none;transform:none}}
+@keyframes interfaceTear {0%,100%{transform:none;filter:none}20%{transform:translateX(2px) skewX(.45deg);filter:brightness(1.28)}45%{transform:translateX(-2px) skewX(-.4deg)}65%{transform:translateX(1px);filter:brightness(1.12)}}
+@keyframes signalInterference {0%,100%{opacity:0;clip-path:inset(0 0 100%)}20%{opacity:.7;clip-path:inset(27% 0 48%)}55%{opacity:.33;clip-path:inset(74% 0 12%)}82%{opacity:.5;clip-path:inset(8% 0 65%)}}
+@keyframes signalSlices {0%,100%{opacity:0;clip-path:inset(0 0 100%)}20%{opacity:.9;clip-path:inset(35% 0 40%)}55%{opacity:.6;clip-path:inset(72% 0 10%)}}
+
+/* Entrances AND exits for system notifications and editing dialogs. */
+.modal[open] {animation:dialogEnter .34s cubic-bezier(.2,.7,.1,1) both;}
+.modal[open]::backdrop,.event-dialog[open]::backdrop {animation:backdropIn .24s ease both;}
+.modal.is-closing,.event-dialog.is-closing {animation:dialogExit .28s cubic-bezier(.5,0,.8,.2) both!important;pointer-events:none;}
+.modal.is-closing::backdrop,.event-dialog.is-closing::backdrop{animation:backdropOut .28s ease both!important;}
+@keyframes dialogEnter {0%{opacity:0;filter:brightness(1.7) blur(6px);transform:translateY(12px) scaleY(.94)}55%{opacity:1;filter:brightness(1.2) blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes dialogExit {0%{opacity:1;filter:none;transform:none}28%{opacity:.85;filter:brightness(1.8);transform:translateX(2px) scaleY(.96)}66%{opacity:.4;filter:blur(2px) brightness(1.4);transform:translateX(-4px) scaleY(.72)}100%{opacity:0;filter:blur(8px);transform:translateY(-16px) scaleY(.08)}}
+@keyframes backdropOut {from{opacity:1}to{opacity:0}}
+body.effects-off .screen-veins,body.effects-off .interference {display:none!important;}
+body.effects-off .glitch-now,body.effects-off .app-screen.is-current {animation:none!important;}
+
+/* Mobile spacing and accessibility */
+@media (max-width:510px) {
+ .app-shell {padding:max(13px,env(safe-area-inset-top)) 13px calc(80px + env(safe-area-inset-bottom));}
+ .compact-topbar {margin:0;padding:0 3px 12px;}
+ .compact-topbar .brand-mark {height:37px;width:37px;}
+ .compact-topbar .brand-mark span {font-size:27px;}
+ .compact-topbar .brand-copy strong {font-size:16px;letter-spacing:1.4px;}
+ .compact-topbar .micro-text {font-size:7px;letter-spacing:1.15px;}
+ .compact-topbar .system-online {font-size:8px;letter-spacing:.6px;padding:8px 10px;}
+ .screen-eyebrow {font-size:9px;letter-spacing:1.3px;padding:6px 1px 12px;}
+ .screen-eyebrow span:last-child {font-size:8px;}
+ #screen-home .status-panel {padding:19px 16px 0;}
+ #screen-home .status-primary {margin:23px 0 19px;gap:8px;}
+ #screen-home .field-label {font-size:8px;}
+ #screen-home .player-identity h1 {font-size:clamp(20px,6.1vw,29px);margin:6px 0 13px;}
+ #screen-home .player-rank {font-size:9px;letter-spacing:1px;padding:5px;gap:6px;}
+ #screen-home .hero-subtitle {font-size:10px;margin-top:11px;}
+ #screen-home .ascension-ring {width:112px;height:112px;}
+ #screen-home .ring-inner strong {font-size:38px;}
+ #screen-home .ring-inner span {font-size:8px;}
+ #screen-home .ring-inner small {font-size:7px;}
+ #screen-home .metrics {gap:7px;margin:11px 0 12px;}
+ #screen-home .metric {min-height:78px;padding:10px 3px;}
+ #screen-home .metric .metric-sigil {font-size:16px;}
+ #screen-home .metric strong {font-size:21px;}
+ #screen-home .metric > span:last-child {font-size:7px;letter-spacing:.4px;}
+ .next-mission {padding:14px 12px;gap:10px;}
+ .next-mission-icon {font-size:23px;}
+ .next-mission-copy strong {font-size:12px;}
+ .next-mission-copy small {font-size:8px;letter-spacing:.8px;}
+ .bottom-nav {padding:5px 12px env(safe-area-inset-bottom);}
+ .nav-label {font-size:9px;letter-spacing:.4px;}
+ .nav-track {gap:4px;}
+ .app-screen {padding:3px 3px 18px;}
+ #screen-quests .quest-head {margin-bottom:16px;}
+ #screen-quests .quest-head h2 {font-size:24px;}
+ #screen-quests .quest {min-height:79px;}
+ .screen-heading {margin:7px 0 17px;}
+ .screen-heading h1 {font-size:25px;}
+ .record-summary {padding:14px 15px;}
+ .record-summary strong {font-size:26px;}
+ .profile-summary {padding:15px;gap:12px;}
+ .profile-emblem {height:53px;width:53px;font-size:35px;}
+ .profile-summary strong {font-size:19px;}
+ .profile-details strong {font-size:11px;}
+ .profile-details > div {padding:13px 10px;}
+ .settings-cta {font-size:10px;padding:15px 13px;gap:5px;letter-spacing:.7px;}
+}
+@media (prefers-reduced-motion:reduce) {
+ .app-screen.is-current,.glitch-now,.interference,.modal[open],.event-dialog[open],
+ .modal.is-closing,.event-dialog.is-closing {animation:none!important;transition:none!important;}
+}
+
+
+/* =============================================================
+   0.4.1 — fixed iPhone viewport; scroll only inside content lists
+   ============================================================= */
+html { width:100%; height:100%; overflow:hidden; overscroll-behavior:none; }
+body {
+  position:fixed; inset:0; width:100%; height:100%;
+  margin:0; overflow:hidden; overscroll-behavior:none;
+}
+.app-shell {
+  height:100%; height:100dvh;
+  max-height:100%; max-height:100dvh;
+  min-height:0; overflow:hidden;
+}
+/* The app shell and active screen never scroll like a webpage. */
+.screens {
+  flex:1 1 0; min-height:0;
+  display:flex; flex-direction:column;
+  overflow:hidden; overscroll-behavior:none;
+  -webkit-mask-image:none; mask-image:none;
+}
+.app-screen {
+  flex:1 1 0; min-width:0; min-height:0; width:100%; height:100%;
+  display:flex; flex-direction:column;
+  overflow:hidden; padding-bottom:7px;
+}
+.app-screen[hidden] { display:none!important; }
+.screen-eyebrow, .screen-heading { flex:0 0 auto; }
+/* Scroll regions have independent inertia, with the app bar always pinned. */
+.scroll-region {
+  min-height:0; min-width:0; flex:1 1 0;
+  overflow-x:hidden; overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:none;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(98,218,255,.45) transparent;
+  padding-bottom:16px;
+}
+.scroll-region::-webkit-scrollbar {width:3px;}
+.scroll-region::-webkit-scrollbar-thumb {background:rgba(95,203,252,.42);border-radius:10px;}
+.scroll-region::-webkit-scrollbar-track {background:transparent;}
+.scroll-region:focus-visible {outline:1px solid rgba(103,220,250,.46);outline-offset:-2px;}
+/* Home is an anchored dashboard — no whole-screen scroll on normal phones. */
+#screen-home { justify-content:flex-start; }
+#screen-home > * {flex-shrink:0;}
+#screen-home .screen-footnote { margin-top:auto; padding-top:12px; }
+/* Quests: heading and progress are fixed; only the actual cards slide. */
+#screen-quests .quests-section {
+  display:flex; flex-direction:column; flex:1 1 0;
+  min-height:0; overflow:hidden;
+}
+#screen-quests .quest-head, #screen-quests .progress-header,
+#screen-quests .quest-meter, #screen-quests .all-cleared {flex:0 0 auto;}
+#screen-quests .quest-list {
+  margin-top:0; margin-bottom:0;
+  padding-right:3px; padding-bottom:18px;
+  scroll-padding-top:7px;
+}
+/* Record: summary stays in place; archive and ranks scroll as a contained list. */
+#screen-record .record-summary {flex:0 0 auto;}
+#screen-record .record-scroll {padding:2px 3px 22px 0;}
+#screen-record .record-scroll > .history,
+#screen-record .record-scroll > .rank-path {flex:none;}
+/* Profile: identity/attributes/settings form a contained details list. */
+#screen-profile .profile-scroll {padding:2px 3px 24px 0;}
+#screen-profile .profile-scroll > * {flex:none;}
+/* Keep the bottom navigation completely anchored above the home indicator. */
+.bottom-nav {touch-action:manipulation;}
+.nav-track, .nav-tab {touch-action:manipulation;}
+/* Dialogs retain their own independent scroll and keyboard-friendly layout. */
+.modal[open], .event-dialog[open] {
+  overflow-y:auto; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+@media (max-width:510px) {
+  #screen-quests .quest-list {padding-right:2px;}
+  #screen-profile .profile-scroll {padding-right:2px;}
+}
+/* Short displays: retain access to essential actions without re-enabling page scroll. */
+@media (max-height:740px) {
+  #screen-home .status-panel {padding-top:14px;}
+  #screen-home .status-primary {margin:13px 0;}
+  #screen-home .ascension-ring {width:92px;height:92px;}
+  #screen-home .ring-inner strong {font-size:31px;}
+  #screen-home .hero-subtitle {display:none;}
+  #screen-home .metrics {margin:8px 0;}
+  #screen-home .metric {min-height:62px;padding:6px 3px;gap:0;}
+  #screen-home .metric .metric-sigil {font-size:14px;}
+  #screen-home .metric strong {font-size:19px;}
+  #screen-home .next-mission {padding:10px 12px;}
+  #screen-home .screen-footnote {margin:0;}
+}
+@media (max-height:610px) {
+  #screen-home .screen-footnote {display:none;}
+  #screen-home .status-primary {margin:8px 0;}
+  #screen-home .status-panel {padding-top:10px;}
+  #screen-home .panel-heading {margin-bottom:0;}
+  #screen-home .ascension-ring {width:75px;height:75px;}
+  #screen-home .ring-inner strong {font-size:24px;}
+  #screen-home .ring-inner small {display:none;}
+  #screen-home .status-panel .xp-zone {padding-bottom:7px;}
+  .compact-topbar {padding-bottom:6px;}
+  .screen-eyebrow {padding-top:2px;padding-bottom:6px;}
+}
+/* A viewport this short is uncommon; as a safeguard the *home panel* can
+   scroll internally rather than trapping hidden buttons below the app bar. */
+@media (max-height:520px) {
+  #screen-home {overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;}
+}
+
+
+/* ===== THE SYSTEM v0.4.2: daily resolve + measurable quest counters ===== */
+.quote-card{
+  margin-top:13px; padding:12px 16px 10px;
+  min-height:106px; border-color:rgba(98,203,255,.4);
+  background:linear-gradient(110deg,rgba(5,40,73,.72),rgba(3,18,39,.94));
+  overflow:hidden; flex:none;
+}
+.quote-card-top,.quote-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.quote-card-top{font-weight:900;letter-spacing:1.5px;font-size:9px;color:#8be7ff}
+.quote-card-top span:last-child{color:#6c9cbf;font-size:8px}
+.quote-line{display:flex;align-items:flex-start;gap:6px;margin:5px 0}
+.quote-glyph{font:700 31px Georgia,serif;color:#72cfff;text-shadow:0 0 14px rgba(59,192,255,.6);line-height:1}
+.quote-line p{margin:3px 0 0;color:#e2f6ff;font:500 italic 13px/1.38 Georgia,serif;letter-spacing:.05px}
+.quote-card-bottom{margin-left:23px;color:#8fc5db;font-weight:750;font-size:9px;letter-spacing:1px}
+.quote-card-bottom button{border:0;background:none;color:#90eaff;letter-spacing:1px;font-size:10px;font-weight:900;min-height:30px;padding:4px 2px 4px 11px;cursor:pointer}
+.quote-card-bottom button span{font-size:17px;vertical-align:-1px}
+.quote-card-bottom button:focus-visible,.counter-button:focus-visible,.quest-progress-entry input:focus-visible{outline:2px solid #b5f4ff;outline-offset:2px}
+#screen-home .screen-footnote{margin:9px 0 0}
+
+#screen-quests .quest-list{display:flex;flex-direction:column;gap:10px;padding:3px 2px 16px}
+#screen-quests .quest-counter{display:block;min-height:0;padding:12px 14px 12px;border:1px solid rgba(92,184,239,.37)}
+.quest-counter .quest-topline{display:flex;align-items:center;gap:10px;min-width:0}
+.quest-counter .quest-icon{flex:0 0 36px;height:39px;width:36px;display:grid;place-items:center;margin:0}
+.quest-counter .quest-main{flex:1 1 auto;min-width:0}
+.quest-counter .quest-title{font-size:13px;line-height:1.32;overflow-wrap:anywhere}
+.quest-counter .quest-detail{font-size:11px;line-height:1.35;margin-top:4px;color:#8fbad0}
+.quest-counter .quest-meta{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.quest-counter .quest-xp{font-size:11px;font-weight:850;white-space:nowrap}
+.quest-edit-tools{display:flex;align-items:center;gap:4px}
+.quest-counter .mini-action{font-size:16px;min-width:25px;min-height:25px;padding:2px;border:0;background:rgba(30,78,105,.2);color:#93bbd4}
+.quest-progress-row{display:flex;align-items:flex-end;gap:12px;margin-top:10px;border-top:1px solid rgba(67,143,197,.25);padding-top:9px}
+.quest-progress-info{flex:1 1 auto;min-width:0}
+.quest-progress-info label{display:block;color:#7bc2dc;font-size:9px;letter-spacing:1.05px;font-weight:850;line-height:1.2}
+.quest-progress-entry{display:flex;align-items:baseline;gap:7px;margin-top:2px;min-width:0}
+.quest-progress-entry input{background:transparent;border:0;border-bottom:1px dashed rgba(91,201,252,.56);font-size:19px;color:#dffaff;font-weight:850;width:58px;min-width:0;padding:2px 0;font-variant-numeric:tabular-nums;border-radius:0;appearance:textfield;-moz-appearance:textfield}
+.quest-progress-entry input::-webkit-outer-spin-button,.quest-progress-entry input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.quest-progress-entry span{font-size:11px;color:#9fc7dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quest-mini-meter{height:4px;border:1px solid rgba(60,153,210,.25);background:rgba(5,31,54,.93);margin-top:7px;overflow:hidden}
+.quest-mini-meter span{display:block;height:100%;background:linear-gradient(90deg,#168aca,#91f5ff);box-shadow:0 0 9px #48cbff;transition:width .25s ease}
+.quest-counter-controls{display:flex;flex:0 0 auto;gap:9px;align-items:center}
+.counter-button{border:1px solid rgba(86,179,238,.65);background:rgba(14,58,96,.65);color:#ddfaff;font-size:25px;font-weight:500;width:42px;height:42px;line-height:1;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 12px rgba(52,169,250,.1)}
+.counter-plus{border-color:#6ccfff;box-shadow:0 0 14px rgba(55,167,241,.18),inset 0 0 14px rgba(52,169,250,.18)}
+.counter-button:disabled{opacity:.32;cursor:default;box-shadow:none}
+.quest-counter.is-done{opacity:.82;border-color:rgba(90,222,233,.46)}
+.quest-counter.is-done .quest-progress-info label{color:#70f4d7}
+.quest-counter.is-done .quest-title{color:#bbdfea}
+.quest-counter.is-done .quest-mini-meter span{background:#70d9d8}
+.modal #quest-target,.modal #quest-step{text-align:left}
+@media(max-width:510px){
+  #screen-home .status-panel{padding-top:17px}
+  #screen-home .status-primary{margin:13px 0 15px}
+  #screen-home .metrics{margin:8px 0 9px}
+  #screen-home .metric{min-height:74px;padding:8px 4px}
+  #screen-home .metric strong{font-size:21px}
+  .next-mission{padding:11px 13px}
+  .quote-card{padding:10px 12px 8px;min-height:90px;margin-top:10px}
+  .quote-line p{font-size:12px}
+  .quote-card-top{font-size:8px}
+  .quote-card-bottom{font-size:8px}
+  #screen-home .screen-footnote{margin:6px 0 0}
+  .quest-counter .quest-icon{width:29px;height:32px;flex-basis:29px}
+  #screen-quests .quest-counter{padding:11px}
+  .quest-progress-row{gap:8px}
+  .counter-button{width:39px;height:39px}
+  .quest-progress-entry span{font-size:10px}
+}
+@media(max-height:730px){
+  #screen-home .status-panel{padding-top:12px}
+  #screen-home .status-primary{margin:9px 0}
+  #screen-home .ascension-ring{width:96px;height:96px}
+  #screen-home .ring-inner strong{font-size:33px}
+  #screen-home .hero-subtitle{display:none}
+  #screen-home .metrics{margin:5px 0}
+  #screen-home .metric{min-height:62px;padding:5px 4px}
+  #screen-home .metric .metric-sigil{font-size:14px}
+  .quote-card{margin-top:6px;min-height:76px;padding:8px 10px 6px}
+  .quote-line{margin:2px 0}.quote-line p{font-size:11px}
+  .quote-card-bottom button{min-height:22px}
+}
+/* Allow goal cards to keep their natural two-row height inside the scrolling list. */
+#screen-quests .quest-counter { flex: 0 0 auto; }
+
+
+/* ===== THE SYSTEM v0.4.3: compact daily deadline HUD ===== */
+.deadline-strip{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 15px; min-height:53px; margin-top:10px;
+  background:linear-gradient(105deg,rgba(6,36,64,.84),rgba(5,19,40,.91));
+  border-color:rgba(69,168,227,.46);
+}
+.deadline-left{display:flex;align-items:center;gap:11px;min-width:0}
+.deadline-sigil{color:#7bdbf5;display:grid;place-items:center;font-size:18px;text-shadow:0 0 10px #3abaff}
+.deadline-left > div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.deadline-title{color:#baf4ff;font-weight:900;font-size:10px;letter-spacing:1.5px;white-space:nowrap}
+.deadline-note{color:#6a9dbe;font-size:9px;font-weight:800;letter-spacing:.9px;white-space:nowrap}
+.deadline-clock,.quest-deadline-clock{
+  color:#baf8ff;font-size:23px;font-weight:900;letter-spacing:1.7px;
+  font-variant-numeric:tabular-nums;font-feature-settings:'tnum';
+  text-shadow:0 0 13px rgba(50,194,255,.5);white-space:nowrap;
+}
+.quest-deadline{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:35px; padding:5px 10px;margin:-9px 0 13px;
+  border:1px solid rgba(61,142,195,.4); background:rgba(5,26,47,.65);
+}
+.quest-deadline-status{color:#87bad4;font-size:9px;line-height:1.4;font-weight:900;letter-spacing:1.1px}
+.quest-deadline-clock{font-size:17px;letter-spacing:1px}
+.deadline-strip[data-urgency="cleared"],.quest-deadline[data-urgency="cleared"]{border-color:rgba(94,230,215,.42)}
+.deadline-strip[data-urgency="cleared"] .deadline-note,.quest-deadline[data-urgency="cleared"] .quest-deadline-status{color:#77d9c9}
+.deadline-strip[data-urgency="warning"],.quest-deadline[data-urgency="warning"]{border-color:rgba(242,183,84,.67);box-shadow:0 0 18px rgba(231,162,70,.08),inset 0 0 24px rgba(231,162,70,.04)}
+.deadline-strip[data-urgency="warning"] .deadline-clock,.quest-deadline[data-urgency="warning"] .quest-deadline-clock{color:#ffd49a;text-shadow:0 0 12px rgba(244,170,65,.28)}
+.deadline-strip[data-urgency="critical"],.quest-deadline[data-urgency="critical"]{border-color:rgba(255,116,130,.76);box-shadow:0 0 21px rgba(245,73,117,.13),inset 0 0 29px rgba(240,73,101,.08)}
+.deadline-strip[data-urgency="critical"] .deadline-clock,.quest-deadline[data-urgency="critical"] .quest-deadline-clock{color:#ff9ca8;text-shadow:0 0 16px rgba(255,90,115,.4)}
+.deadline-strip[data-urgency="critical"] .deadline-note,.quest-deadline[data-urgency="critical"] .quest-deadline-status{color:#ffc1c8}
+body:not(.effects-off) .deadline-strip[data-urgency="critical"]{animation:deadlinePulse 3.2s ease-in-out infinite}
+@keyframes deadlinePulse{50%{box-shadow:0 0 25px rgba(255,86,116,.22),inset 0 0 20px rgba(255,85,110,.09)}}
+@media (prefers-reduced-motion:reduce){.deadline-strip[data-urgency="critical"]{animation:none!important}}
+@media (max-width:510px){
+  .deadline-strip{padding:8px 10px;min-height:47px;margin-top:8px;gap:5px}
+  .deadline-left{gap:7px}.deadline-sigil{font-size:15px}
+  .deadline-title{font-size:9px;letter-spacing:.8px}.deadline-note{font-size:8px;letter-spacing:.2px}
+  .deadline-clock{font-size:19px;letter-spacing:.5px}
+  .quest-deadline{padding:5px 8px;margin:-9px 0 10px}
+  .quest-deadline-status{font-size:8px;letter-spacing:.25px}.quest-deadline-clock{font-size:16px}
+}
+@media (max-height:740px){
+  #screen-home .deadline-strip{margin-top:6px;min-height:43px;padding-top:6px;padding-bottom:6px}
+  #screen-home .quote-card{min-height:70px;margin-top:5px}
+  #screen-home .screen-footnote{display:none}
+}
+@media (max-height:610px){
+  #screen-home .deadline-strip{min-height:37px;padding-top:4px;padding-bottom:4px}
+  #screen-home .quote-card{min-height:58px;margin-top:4px}
+  #screen-home .deadline-note{display:none}
+}
+/* Short phones keep the whole dashboard compact without making the page scroll. */
+@media (min-height:641px) and (max-height:740px){
+  #screen-home .next-mission{min-height:0;padding:6px 10px;gap:7px}
+  #screen-home .next-mission-copy{gap:2px}
+  #screen-home .deadline-strip{min-height:35px;margin-top:4px;padding:4px 9px}
+  #screen-home .deadline-note{font-size:7.5px}
+  #screen-home .quote-card{margin-top:4px;min-height:55px;padding:5px 10px 4px}
+  #screen-home .quote-line{margin:1px 0}
+  #screen-home .quote-line p{font-size:10px;line-height:1.2;margin:2px 0 0}
+  #screen-home .quote-glyph{font-size:23px}
+  #screen-home .quote-card-bottom button{min-height:19px;padding:0 2px}
+}
+/* Tiny displays can scroll *within Home* as a fallback; app frame/navigation stay pinned. */
+@media (max-height:640px){
+  #screen-home{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #screen-home .screen-footnote{display:none}
+}

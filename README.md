@@ -1,47 +1,27 @@
-# THE SYSTEM — Holographic Edition (v0.3)
+# THE SYSTEM — v0.4.6 · 365 Days of Resolve
 
-Your personal daily-quest PWA, built in HTML/CSS/JavaScript. No Apple Developer subscription, App Store listing, server, tracking or external libraries required.
+## What's changed
 
-## What's new
+- **Exactly 365 unique quotes**: **20 short Sung Jinwoo dialogue excerpts**, **27 short Lelouch vi Britannia dialogue excerpts**, and **318 original, general motivational messages**.
+- **Zero character-inspired impersonations**: All 80 original entries previously labeled "Inspired by Sung Jinwoo" or "Inspired by Lelouch" have been removed rather than misattributed to canon.
+- Character dialogue has a reference URL per entry in `app.js` and is also listed in `character-quote-sources.csv`. The dialogue is grounded in episode-attributed transcript/quote databases; English subtitles and dubs may use different translations. These are secondary references, not a claim to have independently watched every licensed episode or inspected each manhwa panel.
+- Automatic daily selection uses the **local calendar date** and runs through a **365-day cycle without repeating**; the two characters together appear about **once every 7–8 days**, with the rest written for THE SYSTEM.
+- The quote card and NEXT button remain unchanged in the Home interface.
+- All quest counters, progress records, streaks, levels, export/import backups and offline install configuration retain the v0.4.5 behavior and data format.
 
-- Animated luminous holographic panel edges, screen scanlines, moving background particles, animated ascension ring and electric-blue progression meters.
-- Cinematic SYSTEM NOTIFICATION overlay on quest completion, level-up, rank promotion and clearing all daily quests.
-- Visual +XP pop-up and flash effect on completed quests.
-- Player status screen with an editable hunter name and four **earned** attributes: Strength (Fitness), Intelligence (Focus), Craft (Creation), Willpower (Mind). Each increases by 1 for every 75 XP earned in that category, beginning at 10.
-- Rank progress path: E at level 1, D at 5, C at 10, B at 20, A at 30, S at 45.
-- Visual effects on/off toggle for battery and accessibility, and support for operating-system Reduced Motion.
-- Retains existing custom quests, earned XP, streaks and backup format.
+## Source traceability
 
-## Replace your existing local version WITHOUT losing progress
+`character-quote-sources.csv` lists the quote, character, title/episode label, and reference URL.
 
-1. **First, export a backup** from your original running app using **Backup & Settings → Export Progress**. Keep that JSON file somewhere safe. Do not reset your browser data.
-2. Stop your existing Terminal server with **Control + C**.
-3. Unzip this download. Open Terminal, type `cd ` (with a space), drag the new `system-quests-holographic` folder into Terminal, and press Return.
-4. Run `python3 -m http.server 8000` and visit **http://localhost:8000**.
-5. Because the old and new local apps use the **same origin (localhost:8000)** and the same IndexedDB database, your quests should appear automatically. If they don't, restore from your saved JSON backup using Profile / Settings → Restore from Backup.
-6. Refresh once if your browser is using old service-worker assets; wait a moment after the initial load before refreshing.
+- *Solo Leveling*: Anime Characters Database episode-attributed character quotes and individual quote pages; Animechan's character quote compilation.
+- *Code Geass*: episode transcript collection on Wikiquote and *Code Geass Episode Transcripts*.
 
-### Test checklist
+These sources are fan-maintained transcriptions. Some wording differs across English subtitle releases, dubbed audio, and translated manhwa editions. If your preferred translation differs, use the included source manifest to review before relying on a line as verbatim in that edition.
 
-- Check existing XP/custom quests, create and edit a quest, and complete one to see the animated popup.
-- Close the popup using **ACCEPT**. Undo the quest and confirm XP is removed.
-- Edit your hunter name in Settings and refresh to confirm it persists.
-- Export and restore a backup. Check effects toggle.
-- To test a real level-up/rank promotion faster, make a test quest with a large XP award (5–500), earn it, and undo it afterward. Note that all progress is real: no fake points are added.
-- Check mobile size in your browser and on your iPhone.
+## Updating the installed iPhone app
 
-## Install on iPhone (after your design is finalized)
-
-Publish the extracted files to an HTTPS host such as GitHub Pages (not the ZIP). In iPhone Safari, open your hosted URL → Share → Add to Home Screen → **Open as Web App** → Add.
-
-The web app does **not** have Apple's seven-day free Xcode signing expiration. It can work offline after its service worker caches the files, but your data is local to each browser/app installation. Export/import backups for a new phone, another browser, or an installed PWA; those environments may have separate storage. Don't delete the app or clear site data without a backup. Updates require keeping the hosting available; your current app still needs one initial successful online load.
-
-## Files
-
-- `index.html` — interface structure
-- `style.css` — responsive holographic style and animation
-- `app.js` — quests, saving, player attributes, progression, visual effects
-- `sw.js` — offline PWA caching (v2)
-- `manifest.webmanifest`, `icon-192.png`, `icon-512.png` — install details
-
-Everything is local and editable. There are no remote JavaScript dependencies or stock graphics.
+1. Export your progress via Profile / Settings → Export Progress and save the JSON backup.
+2. Extract the ZIP and upload all files inside it to the root of your existing GitHub Pages repository. Commit the replacements.
+3. Confirm the hosted site says v0.4.6 and verify the Daily Resolve card in Safari.
+4. Close/reopen your installed app (or use Check for Updates); restart the iPhone if old offline assets remain.
+5. **Do not uninstall the existing Home Screen app just to refresh its cache** — local progress could be erased.

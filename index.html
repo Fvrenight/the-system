@@ -13,174 +13,178 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
-  <title>THE SYSTEM — Player Interface</title>
+  <title>THE SYSTEM — Holographic Quest Interface</title>
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <canvas id="particle-field" aria-hidden="true"></canvas>
-  <div class="world-grid" aria-hidden="true"></div>
-  <div class="top-aura" aria-hidden="true"></div>
-  <div class="screen-veins" aria-hidden="true"></div>
-  <main class="shell frame-shell" id="top">
-    <div class="frame-edges" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <header class="topbar">
-      <a class="brand" href="#top" aria-label="The System — go to top">
-        <span class="brand-mark" aria-hidden="true"><span>◇</span></span>
-        <span class="brand-copy"><span class="micro-text">THE AWAKENED / SHADOW ARCHIVE</span><strong>THE <em>SYSTEM</em></strong></span>
-      </a>
-      <div class="system-online"><span class="online-orb"></span><span>SYSTEM <b>ONLINE</b></span></div>
-    </header>
-
-    <div class="hud-nav" aria-label="Sections">
-      <a class="hud-link active" href="#status"><span>01</span> STATUS</a>
-      <a class="hud-link" href="#quests-section"><span>02</span> QUESTS</a>
-      <a class="hud-link" href="#history"><span>03</span> RECORD</a>
-      <span class="hud-build">INTERFACE // V.03</span>
+ <canvas id="particle-field" aria-hidden="true"></canvas>
+ <div class="world-grid" aria-hidden="true"></div>
+ <div class="top-aura" aria-hidden="true"></div>
+ <div class="screen-veins" aria-hidden="true"></div>
+ <div id="interference" class="interference" aria-hidden="true"></div>
+ <main class="shell app-shell" id="top">
+  <header class="topbar compact-topbar">
+    <div class="brand" aria-label="The System">
+      <span class="brand-mark" aria-hidden="true"><span>◇</span></span>
+      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.04.5</span><strong>THE <em>SYSTEM</em></strong></span>
     </div>
+    <div class="system-online"><span class="online-orb"></span><span>ONLINE</span></div>
+  </header>
+  <div class="screens" id="screens">
+    <section class="app-screen is-current" id="screen-home" data-screen="home" aria-label="Home" tabindex="-1">
+      <div class="screen-eyebrow"><span>[ 01 / STATUS ]</span><span id="home-date">SYSTEM ACTIVE</span></div>
+      <section aria-labelledby="status-title" class="status-panel holo-panel enter" id="status">
+<div aria-hidden="true" class="panel-corners"><i></i><i></i><i></i><i></i></div>
+<div aria-hidden="true" class="panel-noise"></div>
+<div aria-hidden="true" class="glitch-beam"></div>
+<div class="panel-heading">
+<span class="kicker"><span class="kicker-symbol">✧</span> PLAYER STATUS</span>
+<span class="date-display" id="today">—</span>
+</div>
+<div class="status-primary">
+<div class="player-identity">
+<span class="field-label">[ REGISTERED HUNTER ]</span>
+<h1 id="status-title"><span class="player-name" id="player-name">PLAYER 01</span><span class="gradient-text">STATUS WINDOW</span></h1>
+<div class="player-rank"><span class="rank-emblem">◇</span><span id="rank">E-RANK</span><span class="hunter-text">HUNTER</span></div>
+<p class="hero-subtitle">Complete your quests. Grow beyond your limits.</p>
+</div>
+<div aria-label="Your current level" class="ascension-ring">
+<div class="ring-outer"></div><div class="ring-spin"></div><div class="ring-ticks"></div>
+<div class="ring-inner"><span>LEVEL</span><strong id="level">01</strong><small>AWAKENED</small></div>
+</div>
+</div>
+<div class="xp-zone">
+<div class="meter-heading"><span>EXPERIENCE <b>PROGRESSION</b></span><strong id="xp-label">0 / 100 XP</strong></div>
+<div class="xp-track"><div class="xp-progress" id="xp-progress"></div><span class="meter-sheen"></span></div>
+<div class="meter-footer"><span id="xp-remaining">100 XP REMAINING</span><span>TO NEXT LEVEL <span class="chevron">»</span></span></div>
+</div>
 
-    <section class="status-panel holo-panel enter" id="status" aria-labelledby="status-title">
-      <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="panel-noise" aria-hidden="true"></div>
-      <div class="glitch-beam" aria-hidden="true"></div>
-      <div class="panel-heading">
-        <span class="kicker"><span class="kicker-symbol">✧</span> PLAYER STATUS</span>
-        <span id="today" class="date-display">—</span>
+</section>
+      <section aria-label="Summary" class="metrics">
+<div class="metric holo-panel"><span class="metric-sigil">✦</span><strong id="total-xp">0</strong><span>TOTAL EXPERIENCE</span></div>
+<div class="metric holo-panel"><span class="metric-sigil">◇</span><strong id="completed-count">0/5</strong><span>QUESTS COMPLETE</span></div>
+<div class="metric holo-panel"><span class="metric-sigil">⌁</span><strong id="streak">0</strong><span>DAY STREAK</span></div>
+</section>
+      <button type="button" id="home-quest-button" class="next-mission holo-panel">
+        <span class="next-mission-icon">✧</span>
+        <span class="next-mission-copy"><small>DAILY DIRECTIVE</small><strong id="home-mission-label">VIEW YOUR QUESTS</strong><small id="home-mission-subtitle">Your objectives await.</small></span>
+        <span class="next-mission-arrow">→</span>
+      </button>
+      <section class="deadline-strip holo-panel" id="home-deadline" data-urgency="normal" aria-label="Time remaining before the daily quest reset">
+        <div class="deadline-left"><span class="deadline-sigil" aria-hidden="true">⌛</span><div><span class="deadline-title">DAILY RESET IN</span><span id="home-deadline-note" class="deadline-note">QUESTS RESET AT MIDNIGHT</span></div></div>
+        <time id="home-countdown" class="deadline-clock" role="timer" aria-live="off">--:--:--</time>
+      </section>
+      <section class="quote-card holo-panel" aria-label="Daily motivation — 365 quotes">
+        <div class="quote-card-top"><span>✦ DAILY RESOLVE</span><span id="quote-category">SYSTEM MESSAGE</span></div>
+        <div class="quote-line"><span class="quote-glyph" aria-hidden="true">“</span><p id="quote-text">Every small victory is experience gained.</p></div>
+        <div class="quote-card-bottom"><span id="quote-author">THE SYSTEM</span><button id="next-quote" type="button" aria-label="Show another motivational quote" title="Next quote">NEXT <span aria-hidden="true">↻</span></button></div>
+      </section>
+      <p class="screen-footnote">YOUR PROGRESS IS RECORDED ON THIS DEVICE</p>
+    </section>
+    <section class="app-screen" id="screen-quests" data-screen="quests" aria-label="Quests" tabindex="-1" hidden>
+      <div class="screen-eyebrow"><span>[ 02 / MISSIONS ]</span><span>DAILY ASSIGNMENTS</span></div>
+      <section aria-labelledby="quest-heading" class="quests-section" id="quests-section">
+
+
+
+<div class="quest-head"><div><h2 id="quest-heading">DAILY <span>QUESTS</span></h2><p>Clear your objectives. Earn experience. Ascend.</p></div><button class="holo-button" id="add-button" type="button"><span>＋</span> ADD QUEST</button></div>
+<div class="quest-deadline" id="quest-deadline" data-urgency="normal" aria-label="Time left before daily quest reset">
+  <span id="quest-deadline-status" class="quest-deadline-status">SYSTEM DEADLINE · MIDNIGHT</span>
+  <time id="quest-countdown" class="quest-deadline-clock" role="timer" aria-live="off">--:--:--</time>
+</div>
+<div class="progress-header"><span id="quest-status">0 OF 5 COMPLETE</span><span id="quest-percent">0%</span></div>
+<div class="quest-meter"><div id="quest-meter-bar"></div></div>
+<div aria-live="polite" class="quest-list scroll-region" id="quests" role="region" aria-label="Daily quest list" tabindex="0"></div>
+<div class="all-cleared" hidden="" id="all-cleared">✧   DAILY QUESTS CLEARED   ✧</div>
+</section>
+    </section>
+    <section class="app-screen" id="screen-record" data-screen="record" aria-label="Record" tabindex="-1" hidden>
+      <div class="screen-eyebrow"><span>[ 03 / ARCHIVE ]</span><span>PERFORMANCE HISTORY</span></div>
+      <div class="screen-heading"><h1>YOUR <span>RECORD</span></h1><p>Consistency is the foundation of ascension.</p></div>
+      <div class="record-summary holo-panel"><span>EXPERIENCE EARNED</span><strong id="record-total-xp">0 XP</strong><span id="record-streak">0-DAY STREAK</span></div>
+      <div class="record-scroll scroll-region" role="region" aria-label="Activity history and rank milestones" tabindex="0">
+      <section aria-label="Recent activity" class="history holo-panel" id="history">
+<div aria-hidden="true" class="panel-corners"><i></i><i></i><i></i><i></i></div>
+<div class="section-prehead"><span class="kicker">[ MISSION ARCHIVE ]</span><span class="serial">LAST 07 DAYS</span></div>
+<div class="history-top"><h2>ACTIVITY <span>RECORD</span></h2><span id="history-note">BEGIN YOUR STREAK</span></div>
+<div class="week-strip" id="week-strip"></div>
+</section>
+      <section aria-label="Rank milestones" class="rank-path holo-panel">
+<div class="section-prehead"><span class="kicker">[ ASCENSION PATH ]</span><span class="serial">RANK MILESTONES</span></div>
+<div class="rank-steps" id="rank-steps"></div>
+</section>
+    </section>
+    <section class="app-screen" id="screen-profile" data-screen="profile" aria-label="Profile" tabindex="-1" hidden>
+      <div class="screen-eyebrow"><span>[ 04 / HUNTER ]</span><span>PERSONAL RECORD</span></div>
+      <div class="screen-heading"><h1>HUNTER <span>PROFILE</span></h1><p>Customize your identity. Develop your abilities.</p></div>
+      <div class="profile-scroll scroll-region" role="region" aria-label="Hunter profile details" tabindex="0">
+      <div class="profile-summary holo-panel"><div class="profile-emblem">◇</div><div><small>REGISTERED HUNTER</small><strong id="profile-display-name">PLAYER 01</strong><span id="profile-display-rank">E-RANK · LEVEL 01</span></div></div>
+      <section aria-labelledby="attributes-title" class="attributes holo-panel">
+<div aria-hidden="true" class="panel-corners"><i></i><i></i><i></i><i></i></div>
+<div class="section-prehead"><span class="kicker">[ CHARACTER ANALYSIS ]</span><span class="serial">ATTRIBUTE DATA / LIVE</span></div>
+<div class="attrib-title-row"><h2 id="attributes-title">PLAYER <span>ATTRIBUTES</span></h2><span class="subtitle-chip">BASED ON QUESTS</span></div>
+<p class="attrib-description">Stats grow through the real quests you complete. Each attribute starts at 10.</p>
+<div class="attribute-grid">
+<div class="attribute"><span class="attr-icon">⚔</span><div class="attr-main"><span>STRENGTH <small>FITNESS</small></span><div class="attr-track"><i id="attr-str-bar"></i></div></div><strong id="attr-str">10</strong></div>
+<div class="attribute"><span class="attr-icon">✧</span><div class="attr-main"><span>INTELLIGENCE <small>FOCUS</small></span><div class="attr-track"><i id="attr-int-bar"></i></div></div><strong id="attr-int">10</strong></div>
+<div class="attribute"><span class="attr-icon">◇</span><div class="attr-main"><span>CRAFT <small>CREATION</small></span><div class="attr-track"><i id="attr-crf-bar"></i></div></div><strong id="attr-crf">10</strong></div>
+<div class="attribute"><span class="attr-icon">✴</span><div class="attr-main"><span>WILLPOWER <small>MIND</small></span><div class="attr-track"><i id="attr-wil-bar"></i></div></div><strong id="attr-wil">10</strong></div>
+</div>
+</section>
+      <div class="profile-details holo-panel"><div><small>HUNTER TITLE</small><strong id="current-title">NOVICE CHALLENGER</strong></div><div><small>CLASSIFICATION</small><strong id="current-class">QUESTBOUND HUMAN</strong></div></div>
+      <button class="settings-cta" id="manage-button" type="button"><span>⚙</span> PROFILE, SETTINGS & BACKUPS <span>→</span></button>
+      <p class="screen-footnote">THE SYSTEM // VERSION 0.4.6</p>
       </div>
-      <div class="status-primary">
-        <div class="player-identity">
-          <span class="field-label">[ REGISTERED HUNTER ]</span>
-          <h1 id="status-title"><span class="player-name" id="player-name">PLAYER 01</span><span class="gradient-text">SYSTEM INTERFACE</span></h1>
-          <div class="player-rank"><span class="rank-emblem">◇</span><span id="rank">E-RANK</span><span class="hunter-text">HUNTER</span></div>
-          <p class="hero-subtitle">The System has acknowledged your potential. Complete your assigned quests. Grow stronger each day.</p>
-        </div>
-        <div class="ascension-ring" aria-label="Your current level">
-          <div class="ring-outer"></div><div class="ring-spin"></div><div class="ring-ticks"></div>
-          <div class="ring-inner"><span>LEVEL</span><strong id="level">01</strong><small>AWAKENED</small></div>
-        </div>
-      </div>
-      <div class="xp-zone">
-        <div class="meter-heading"><span>EXPERIENCE <b>PROGRESSION</b></span><strong id="xp-label">0 / 100 XP</strong></div>
-        <div class="xp-track"><div class="xp-progress" id="xp-progress"></div><span class="meter-sheen"></span></div>
-        <div class="meter-footer"><span id="xp-remaining">100 XP REMAINING</span><span>TO NEXT LEVEL <span class="chevron">»</span></span></div>
-      </div>
-      <div class="panel-serial">SYSTEM / PLAYER ANALYSIS <span>ACTIVE CONNECTION <b>●</b></span></div>
     </section>
-
-    <section class="metrics" aria-label="Summary">
-      <div class="metric holo-panel"><span class="metric-sigil">✦</span><strong id="total-xp">0</strong><span>TOTAL EXPERIENCE</span></div>
-      <div class="metric holo-panel"><span class="metric-sigil">◇</span><strong id="completed-count">0/5</strong><span>QUESTS COMPLETE</span></div>
-      <div class="metric holo-panel"><span class="metric-sigil">⌁</span><strong id="streak">0</strong><span>DAY STREAK</span></div>
-    </section>
-
-
-    <section class="system-brief-grid" aria-label="System analysis">
-      <article class="brief-panel holo-panel enter">
-        <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="section-prehead"><span class="kicker">[ STATUS ANALYSIS ]</span><span class="serial">LIVE HUNTER DIAGNOSIS</span></div>
-        <div class="brief-grid">
-          <div class="brief-cell"><span>CURRENT TITLE</span><strong id="current-title">NOVICE CHALLENGER</strong></div>
-          <div class="brief-cell"><span>COMBAT CLASS</span><strong id="current-class">QUESTBOUND HUMAN</strong></div>
-          <div class="brief-cell"><span>DAILY PRESSURE</span><strong id="daily-pressure">5 QUESTS REMAIN</strong></div>
-          <div class="brief-cell wide"><span>MISSION NOTE</span><strong id="system-note">Each quest completed strengthens your status window and sharpens your attributes.</strong></div>
-        </div>
-      </article>
-      <article class="brief-panel holo-panel threat-panel enter">
-        <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="section-prehead"><span class="kicker">[ DAILY DIRECTIVE ]</span><span class="serial">SYSTEM MANDATE</span></div>
-        <div class="threat-title">SYSTEM <span>WARNING</span></div>
-        <p>Failure to advance will not stop time. Continue your ascent daily to preserve momentum, keep your streak alive, and unlock higher ranks.</p>
-        <ul class="directive-list">
-          <li><b>Complete quests</b> to earn experience and rise in rank.</li>
-          <li><b>Maintain streaks</b> to prove consistency.</li>
-          <li><b>Specialize your stats</b> by choosing different quest categories.</li>
-        </ul>
-      </article>
-    </section>
-    <section class="attributes holo-panel" aria-labelledby="attributes-title">
-      <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="section-prehead"><span class="kicker">[ CHARACTER ANALYSIS ]</span><span class="serial">ATTRIBUTE DATA / LIVE</span></div>
-      <div class="attrib-title-row"><h2 id="attributes-title">PLAYER <span>ATTRIBUTES</span></h2><span class="subtitle-chip">BASED ON QUESTS</span></div>
-      <p class="attrib-description">Stats grow through the real quests you complete. Each attribute starts at 10.</p>
-      <div class="attribute-grid">
-        <div class="attribute"><span class="attr-icon">⚔</span><div class="attr-main"><span>STRENGTH <small>FITNESS</small></span><div class="attr-track"><i id="attr-str-bar"></i></div></div><strong id="attr-str">10</strong></div>
-        <div class="attribute"><span class="attr-icon">✧</span><div class="attr-main"><span>INTELLIGENCE <small>FOCUS</small></span><div class="attr-track"><i id="attr-int-bar"></i></div></div><strong id="attr-int">10</strong></div>
-        <div class="attribute"><span class="attr-icon">◇</span><div class="attr-main"><span>CRAFT <small>CREATION</small></span><div class="attr-track"><i id="attr-crf-bar"></i></div></div><strong id="attr-crf">10</strong></div>
-        <div class="attribute"><span class="attr-icon">✴</span><div class="attr-main"><span>WILLPOWER <small>MIND</small></span><div class="attr-track"><i id="attr-wil-bar"></i></div></div><strong id="attr-wil">10</strong></div>
-      </div>
-    </section>
-
-    <section class="quests-section" id="quests-section" aria-labelledby="quest-heading">
-      <div class="section-prehead"><span class="kicker">[ SYSTEM ASSIGNMENT ]</span><span class="serial">RESETS EACH DAY</span></div>
-      <div class="quest-notice holo-panel enter">
-        <div class="quest-notice-head"><span>!</span><strong>SYSTEM NOTIFICATION</strong></div>
-        <p>Daily Quest has arrived. Complete your assigned objectives to strengthen your vessel and accelerate your ascension.</p>
-        <div class="quest-notice-foot">REWARD: EXPERIENCE, ATTRIBUTE GROWTH, STREAK PROGRESSION</div>
-      </div>
-      <div class="penalty-warning">⚠ <b>WARNING</b> Ignoring your daily quests halts your momentum. Return tomorrow and continue your ascent.</div>
-      <div class="quest-head"><div><h2 id="quest-heading">DAILY <span>QUESTS</span></h2><p>Today's objectives have been assigned.</p></div><button id="add-button" class="holo-button" type="button"><span>＋</span> ADD QUEST</button></div>
-      <div class="progress-header"><span id="quest-status">0 OF 5 COMPLETE</span><span id="quest-percent">0%</span></div>
-      <div class="quest-meter"><div id="quest-meter-bar"></div></div>
-      <div id="quests" class="quest-list" aria-live="polite"></div>
-      <div id="all-cleared" class="all-cleared" hidden>✧ &nbsp; DAILY QUESTS CLEARED &nbsp; ✧</div>
-    </section>
-
-    <section class="history holo-panel" id="history" aria-label="Recent activity">
-      <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="section-prehead"><span class="kicker">[ MISSION ARCHIVE ]</span><span class="serial">LAST 07 DAYS</span></div>
-      <div class="history-top"><h2>ACTIVITY <span>RECORD</span></h2><span id="history-note">BEGIN YOUR STREAK</span></div>
-      <div id="week-strip" class="week-strip"></div>
-    </section>
-
-    <section class="rank-path holo-panel" aria-label="Rank milestones">
-      <div class="section-prehead"><span class="kicker">[ ASCENSION PATH ]</span><span class="serial">RANK MILESTONES</span></div>
-      <div id="rank-steps" class="rank-steps"></div>
-    </section>
-
-    <footer class="footer"><span>PERSONAL SYSTEM <b>◈</b> VERSION 0.3</span><button id="manage-button" type="button">⚙ &nbsp; PROFILE / SETTINGS</button></footer>
-  </main>
-
-  <dialog id="quest-dialog" class="modal">
-    <form id="quest-form" class="modal-card">
-      <div class="dialog-header"><span class="kicker">[ SYSTEM EDITOR ]</span><span class="dialog-deco">✧</span></div>
-      <h2 id="dialog-title">CREATE A QUEST</h2>
-      <label>QUEST NAME<input id="quest-title" maxlength="56" required placeholder="e.g. Study for 60 minutes"></label>
-      <label>DESCRIPTION<input id="quest-detail" maxlength="110" placeholder="e.g. Focused accounting study session"></label>
-      <div class="form-grid"><label>CATEGORY<select id="quest-category"><option value="focus">FOCUS</option><option value="fitness">FITNESS</option><option value="craft">CREATION</option><option value="mind">MIND</option></select></label><label>XP REWARD<input id="quest-xp" type="number" min="5" max="500" value="25" required></label></div>
-      <div class="form-actions"><button class="text-button" id="cancel-quest" type="button">CANCEL</button><button class="primary-button" type="submit">SAVE QUEST</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="settings-dialog" class="modal">
-    <div class="modal-card">
-      <div class="dialog-header"><span class="kicker">[ SYSTEM CONFIGURATION ]</span><span class="dialog-deco">⚙</span></div>
-      <h2>PROFILE & SETTINGS</h2>
-      <label>HUNTER NAME<input id="profile-name" maxlength="28" placeholder="PLAYER 01" autocomplete="nickname"></label>
-      <button id="save-profile" class="wide-action" type="button">✧ SAVE HUNTER NAME</button>
-      <label class="switch-row"><input id="effects-toggle" type="checkbox" checked><span>ENABLE HOLOGRAPHIC EFFECTS<small>Animations and floating particles (disable to save battery)</small></span></label>
-      <p class="dialog-copy">Progress is saved on this device. Export backups before resetting your browser, deleting the home-screen app, or changing phones.</p>
-      <button class="wide-action" id="export-button" type="button">↓ EXPORT PROGRESS (.JSON)</button>
-      <button class="wide-action" id="import-button" type="button">↑ RESTORE FROM BACKUP</button>
-      <input type="file" id="import-file" accept=".json,application/json" hidden>
-      <button class="wide-action danger" id="reset-button" type="button">RESET ALL PROGRESS</button>
-      <div class="form-actions"><button class="text-button" id="close-settings" type="button">CLOSE</button></div>
-    </div>
-  </dialog>
-
-  <dialog id="system-event" class="event-dialog" aria-labelledby="event-title">
-    <div class="event-panel">
-      <div class="event-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="event-head"><div class="event-mark">!</div><div class="event-heading">SYSTEM <span>NOTIFICATION</span></div></div>
-      <div class="event-icon" id="event-icon" aria-hidden="true">✧</div>
-      <div class="event-type" id="event-type">QUEST COMPLETE</div>
-      <h2 id="event-title">MISSION ACCOMPLISHED</h2>
-      <p id="event-description">Your determination has been rewarded.</p>
-      <div class="event-reward" id="event-reward">+30 XP ACQUIRED</div>
-      <button class="event-accept" id="event-close" type="button">ACCEPT <span>›</span></button>
-      <div class="event-footer">THE SYSTEM ACKNOWLEDGES YOUR PROGRESS</div>
-    </div>
-  </dialog>
-  <div id="xp-float" aria-hidden="true"></div>
-  <div id="screen-flash" aria-hidden="true"></div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+ </main>
+ <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">
+  <div class="nav-track">
+    <button type="button" class="nav-tab is-active" data-view="home" aria-controls="screen-home" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Home</span></button><button type="button" class="nav-tab " data-view="quests" aria-controls="screen-quests" aria-current="false"><span class="nav-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6l1 1 2-3M3 12l1 1 2-3M3 18l1 1 2-3"/></svg></span><span class="nav-label">Quests</span></button><button type="button" class="nav-tab " data-view="record" aria-controls="screen-record" aria-current="false"><span class="nav-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h17M8 15l4-4 3 3 6-7"/><path d="M19 7h2v2"/></svg></span><span class="nav-label">Record</span></button><button type="button" class="nav-tab " data-view="profile" aria-controls="screen-profile" aria-current="false"><span class="nav-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nav-label">Profile</span></button>
+  </div>
+ </nav>
+ <dialog class="modal" id="quest-dialog">
+<form class="modal-card" id="quest-form">
+<div class="dialog-header"><span class="kicker">[ SYSTEM EDITOR ]</span><span class="dialog-deco">✧</span></div>
+<h2 id="dialog-title">CREATE A QUEST</h2>
+<label>QUEST NAME<input id="quest-title" maxlength="56" placeholder="e.g. Study for 60 minutes" required=""/></label>
+<label>DESCRIPTION<input id="quest-detail" maxlength="110" placeholder="e.g. Focused accounting study session"/></label>
+<div class="form-grid"><label>GOAL VALUE<input id="quest-target" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1" required></label><label>UNIT<input id="quest-unit" type="text" maxlength="16" placeholder="e.g. minutes, reps, sessions" value="times"></label></div>
+<div class="form-grid"><label>INCREMENT PER TAP<input id="quest-step" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1" required></label><label>XP REWARD<input id="quest-xp" max="500" min="5" required="" type="number" value="25"/></label></div>
+<label>CATEGORY<select id="quest-category"><option value="focus">FOCUS</option><option value="fitness">FITNESS</option><option value="craft">CREATION</option><option value="mind">MIND</option></select></label>
+<div class="form-actions"><button class="text-button" id="cancel-quest" type="button">CANCEL</button><button class="primary-button" type="submit">SAVE QUEST</button></div>
+</form>
+</dialog>
+ <dialog class="modal" id="settings-dialog">
+<div class="modal-card">
+<div class="dialog-header"><span class="kicker">[ SYSTEM CONFIGURATION ]</span><span class="dialog-deco">⚙</span></div>
+<h2>PROFILE &amp; SETTINGS</h2>
+<label>HUNTER NAME<input autocomplete="nickname" id="profile-name" maxlength="28" placeholder="PLAYER 01"/></label>
+<button class="wide-action" id="save-profile" type="button">✧ SAVE HUNTER NAME</button>
+<label class="switch-row"><input checked="" id="effects-toggle" type="checkbox"/><span>ENABLE HOLOGRAPHIC EFFECTS<small>Animations and floating particles (disable to save battery)</small></span></label><label class="switch-row"><input checked="" id="daily-briefing-toggle" type="checkbox"/><span>DAILY SYSTEM BRIEFING<small>Show a System notification the first time you open the app each day</small></span></label>
+<p class="dialog-copy">Progress is saved on this device. Export backups before resetting your browser, deleting the home-screen app, or changing phones.</p>
+<button class="wide-action" id="export-button" type="button">↓ EXPORT PROGRESS (.JSON)</button>
+<button class="wide-action" id="import-button" type="button">↑ RESTORE FROM BACKUP</button><button class="wide-action" id="check-update-button" type="button">↻ CHECK FOR APP UPDATES</button>
+<input accept=".json,application/json" hidden="" id="import-file" type="file"/>
+<button class="wide-action danger" id="reset-button" type="button">RESET ALL PROGRESS</button>
+<div class="form-actions"><button class="text-button" id="close-settings" type="button">CLOSE</button></div>
+</div>
+</dialog>
+ <dialog aria-labelledby="event-title" class="event-dialog" id="system-event">
+<div class="event-panel">
+<div aria-hidden="true" class="event-corners"><i></i><i></i><i></i><i></i></div>
+<div class="event-head"><div class="event-mark">!</div><div class="event-heading">SYSTEM <span>NOTIFICATION</span></div></div>
+<div aria-hidden="true" class="event-icon" id="event-icon">✧</div>
+<div class="event-type" id="event-type">QUEST COMPLETE</div>
+<h2 id="event-title">MISSION ACCOMPLISHED</h2>
+<p id="event-description">Your determination has been rewarded.</p>
+<div class="event-reward" id="event-reward">+30 XP ACQUIRED</div>
+<button class="event-accept" id="event-close" type="button">ACCEPT <span>›</span></button>
+<div class="event-footer">THE SYSTEM ACKNOWLEDGES YOUR PROGRESS</div>
+</div>
+</dialog>
+ <div id="xp-float" aria-hidden="true"></div>
+ <div id="screen-flash" aria-hidden="true"></div>
+ <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
