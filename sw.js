@@ -1,4 +1,4 @@
-const CACHE = 'system-quests-v5-4-system';
+const CACHE = 'system-quests-v5-5-touch-hud';
 const ASSETS = ['./', './index.html', './style.css', './system-hud.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

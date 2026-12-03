@@ -1,4 +1,12 @@
-# THE SYSTEM — v0.5.4 System HUD Design Review
+THE SYSTEM v0.5.5 — Touch Stability and Holographic Polish
+
+Based on v0.5.4, which was based on the preferred v0.5.3 baseline. Existing state schema and IndexedDB keys are unchanged.
+
+Improvements: no transform animation on native dialog hit-test boxes, expanded field-label hit regions with touchend handling, removed automatic focus/scroll jump in quest editor, stable click dismiss rules, more cyan System glow, text-wrap safeguards, and stable interactive-screen animations.
+
+Export a JSON backup before updating; do not delete the installed home-screen app. Upload ALL project files to GitHub Pages, including system-hud.css. Check physical iOS for any remaining Safari-specific hit offsets.
+
+# THE SYSTEM — v0.5.5 System HUD Design Review
 
 This is a **visual redesign based directly on your preferred v0.5.3 ZIP**, not a rebuild of the underlying app.
 
@@ -16,7 +24,7 @@ This is a **visual redesign based directly on your preferred v0.5.3 ZIP**, not a
 2. Download and extract this ZIP.
 3. Upload **all files inside this ZIP** to your existing GitHub repository root. In particular, don't forget the **new `system-hud.css`** file, alongside `index.html`, `style.css`, and `sw.js`.
 4. Commit the changes. Wait for GitHub Pages to finish deploying.
-5. Open the GitHub Pages website in Safari and check for `V.05.4`.
+5. Open the GitHub Pages website in Safari and check for `V.05.5`.
 6. Quit and relaunch the Home Screen app while online. If iOS keeps showing an older cache, restart the phone. **Do not delete the installed app** just to update it.
 
 ## Persistence and compatibility

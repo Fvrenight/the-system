@@ -760,7 +760,12 @@ function wireDialogAnimations(dialog) {
     closeAnimated(dialog);
   });
   dialog.addEventListener('click', event => {
-    if (event.target === dialog) closeAnimated(dialog);
+    // Safari may sometimes retarget taps to the dialog itself. Only dismiss
+    // when the pointer is *visibly outside* the dialog content rectangle.
+    if (event.target !== dialog) return;
+    const panel = dialog.querySelector('.modal-card, .system-control-card, .event-panel') || dialog;
+    const r = panel.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeAnimated(dialog);
   });
 }
 
@@ -971,7 +976,8 @@ function openQuestEditor(id = null) {
   $('quest-unit').value = q?.unit || 'times';
   $('quest-step').value = q?.step || 1;
   $('quest-dialog').showModal();
-  $('quest-title').focus();
+  // Do not auto-focus readonly iOS input: WebKit may scroll a transformed dialog
+  // and leave its hit-test coordinates detached from the painted field.
 }
 async function saveQuest(event) {
   event.preventDefault();
@@ -1354,6 +1360,7 @@ function syncSystemInputs() {
   for (const input of document.querySelectorAll('input:not([type]),input[type="text"],input[type="number"]')) {
     if (input.closest('#system-input-dialog')) continue;
     input.readOnly = true;
+    if (input.closest('label')) input.closest('label').classList.add('system-editor-field');
     input.classList.add('system-input-trigger');
     input.setAttribute('aria-haspopup','dialog');
     input.setAttribute('inputmode','none');
@@ -1368,7 +1375,7 @@ function openSystemPicker(select) {
     const selected = option.value === select.value;
     return `<button type="button" class="system-choice ${selected ? 'is-selected' : ''}" data-choice-index="${index}" aria-pressed="${selected}"><span class="choice-glyph">${selected ? '◈' : '◇'}</span><span>${safe(option.textContent)}</span><span class="choice-state">${selected ? 'ACTIVE' : 'SELECT'}</span></button>`;
   }).join('');
-  $('system-picker-dialog').showModal();
+  if (!$('system-picker-dialog').open) $('system-picker-dialog').showModal();
 }
 function commitSystemPicker(index) {
   if (!pickerTarget || !pickerTarget.options[index]) return;
@@ -1395,7 +1402,7 @@ function openSystemInput(input) {
     : `HOLOGRAPHIC QWERTY · ${input.maxLength > 0 ? input.maxLength : 110} CHARACTER LIMIT`;
   $('system-keyboard').hidden=false;
   renderSystemKeyboard();
-  $('system-input-dialog').showModal();
+  if (!$('system-input-dialog').open) $('system-input-dialog').showModal();
 }
 function renderSystemKeyboard() {
   $('system-editor-display').textContent = editorValue || (editorMode === 'number' ? '0' : 'ENTER TEXT…');
@@ -1470,12 +1477,37 @@ function settleSystemConfirmation(accepted) {
 }
 function wireSystemControls() {
   syncSystemInputs(); syncSystemPickers();
-  document.addEventListener('click', e => {
-    const trigger=e.target.closest('.system-picker-trigger');
+  function systemControlFromTarget(target) {
+    // Expand the hit region to the complete form row (caption + field), not
+    // merely the native input, to avoid label forwarding and Safari mis-taps.
+    const label = target.closest?.('label');
+    if (label && label.matches('.system-editor-field')) return label.querySelector('.system-input-trigger');
+    return target.closest?.('input.system-input-trigger');
+  }
+  const handleControlClick = e => {
+    const trigger=e.target.closest?.('.system-picker-trigger');
     if(trigger) {e.preventDefault();openSystemPicker($(trigger.dataset.systemPicker));return;}
-    const input=e.target.closest('input.system-input-trigger');
-    if(input && !input.closest('#system-input-dialog')) {e.preventDefault();input.blur();openSystemInput(input);}
-  });
+    const input=systemControlFromTarget(e.target);
+    if(input && !input.closest('#system-input-dialog') && !input.disabled) {
+      e.preventDefault();
+      if (e.cancelable) e.stopPropagation();
+      input.blur();
+      // A repeated tap cannot open two editors over one another.
+      if (!$('system-input-dialog').open) openSystemInput(input);
+    }
+  };
+  document.addEventListener('click', handleControlClick, true);
+  // A touch directly on a labeled field shouldn't rely on Safari's
+  // synthesized click (which can be displaced after dialog transitions).
+  document.addEventListener('touchend', e => {
+    if (e.changedTouches.length !== 1 || e.touches.length !== 0) return;
+    const input=systemControlFromTarget(e.target);
+    if (!input || input.closest('#system-input-dialog') || input.disabled || $('system-input-dialog').open) return;
+    e.preventDefault(); // suppress the subsequent emulated click on the label
+    e.stopPropagation();
+    input.blur();
+    openSystemInput(input);
+  }, { capture:true, passive:false });
   document.addEventListener('keydown',e=>{
     const input=e.target.closest?.('input.system-input-trigger');
     if (input && (e.key==='Enter' || e.key===' ')) {e.preventDefault();openSystemInput(input);}

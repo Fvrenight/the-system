@@ -381,3 +381,238 @@ body::after{background:radial-gradient(ellipse at 50% 48%,transparent 35%,rgba(0
 @media(prefers-reduced-motion:reduce){
   .holo-panel::after,.glitch-beam,.ring-spin{animation:none!important}
 }
+
+/* ==============================================================
+   v0.5.5 — iOS touch-target stability and polished hologram finish
+   WebKit can desynchronize hit testing for transform-animated
+   native dialogs. Animate only noninteractive light, not dialogs,
+   screens, form rows, or anything that receives touches.
+   ============================================================== */
+
+/* Stable geometry for native modal top-layer; no transform, filter,
+   or composited momentum-scroll on the dialog's hit-test ancestor. */
+.modal[open],.event-dialog[open]{
+  animation:none!important;
+  transform:none!important;
+  filter:none!important;
+  -webkit-transform:none!important;
+  -webkit-filter:none!important;
+  -webkit-overflow-scrolling:auto!important;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+  isolation:auto;
+}
+.modal.is-closing,.event-dialog.is-closing{
+  animation:hudDialogFadeOut .2s ease-in forwards!important;
+  transform:none!important;filter:none!important;
+}
+@keyframes hudDialogFadeOut{to{opacity:0}}
+.modal[open]::backdrop,.event-dialog[open]::backdrop{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background:rgba(0,7,21,.93)!important;
+  animation:none!important;
+}
+/* Synthetic scan that cannot intercept taps. */
+.modal[open]:not(.is-closing)::before{
+  content:"";position:fixed;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,#95eaff,transparent);
+  box-shadow:0 0 14px 4px rgba(53,170,255,.22);
+  opacity:.65;pointer-events:none;z-index:0;
+  animation:hudModalBeam .48s ease-out both;
+}
+@keyframes hudModalBeam{from{opacity:0}40%{opacity:.85}to{opacity:0}}
+
+/* Safari label taps should target the field row even if a touch lands
+   above the actual input. Native text inputs remain readonly; JS opens
+   the associated System editor directly from touchend or click. */
+.modal label.system-editor-field{
+  display:block;position:relative;cursor:pointer;
+  padding:7px 5px 9px;
+  margin:8px -5px 6px!important;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  border:1px solid transparent;
+}
+.modal label.system-editor-field:active,
+.modal label.system-editor-field:focus-within{
+  border-color:rgba(116,221,255,.27);
+  background:rgba(21,90,144,.17);
+}
+.modal .system-input-trigger,
+.modal .system-picker-trigger,
+.modal button,
+.nav-tab,.mission-switch button,.counter-button,.mini-action,
+.system-choice,.system-key,.event-accept,.settings-cta{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  cursor:pointer;
+}
+.modal .system-input-trigger{min-height:46px;margin-top:7px;}
+.system-picker-trigger{min-height:48px;}
+.modal .modal-card,.system-control-card{
+  max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+}
+
+/* Keep animated system light but stabilize interactive hitboxes. */
+.app-screen.is-current,.app-screen.view-materialize{
+  animation:hudRevealSafe .32s ease-out both!important;
+  transform:none!important;filter:none!important;
+  clip-path:none!important;
+}
+@keyframes hudRevealSafe{from{opacity:.55}to{opacity:1}}
+.app-screen.view-materialize .holo-panel,
+.app-screen.view-materialize .quest-counter,
+.app-screen.view-materialize .boss-card{
+  animation:none!important;
+  transform:none!important;
+  filter:none!important;
+}
+#screen-quests .mission-switch.switch-glitch{
+  animation:none!important;
+  transform:none!important;
+}
+#screen-quests .quest-pane.mode-materialize{
+  animation:hudRevealSafe .3s ease-out both!important;
+  transform:none!important;filter:none!important;clip-path:none!important;
+}
+
+/* Brighter but sharper 'System' blue: luminous floating planes, narrow
+   spectral borders, inner bloom, and discrete moving scanner accents. */
+:root{
+  --hud-line:rgba(135,220,255,.64);
+  --hud-strong:rgba(189,245,255,.93);
+  --hud-electric:#44caff;
+}
+.holo-panel,.quest-counter,.boss-card,.archive-summary,.analytics,
+.achievement-overview,.profile-summary,.quote-card,.deadline-strip,
+.next-mission,.status-panel{
+  border-color:rgba(118,216,255,.62)!important;
+  box-shadow:inset 0 0 33px rgba(28,116,225,.13),
+             inset 0 1px rgba(200,248,255,.12),
+             0 0 18px rgba(24,130,220,.17),
+             0 0 42px rgba(9,72,170,.075)!important;
+}
+.status-panel,.status-panel.holo-panel{
+  border-color:rgba(164,235,255,.86)!important;
+  box-shadow:inset 0 0 46px rgba(18,121,220,.16),
+             0 0 0 1px rgba(99,202,255,.16),
+             0 0 28px rgba(44,155,255,.26),
+             0 0 68px rgba(16,113,226,.09)!important;
+}
+.status-panel .panel-corners i,
+.attributes .panel-corners i,.history .panel-corners i{
+  box-shadow:0 0 9px rgba(101,212,255,.82);
+  border-color:#b9f3ff!important;
+}
+.status-panel::before{
+  background:radial-gradient(circle,rgba(32,173,255,.22),transparent 70%)!important;
+}
+.glitch-beam{opacity:.5;pointer-events:none;}
+.next-mission{
+  box-shadow:inset 4px 0 rgba(128,228,255,.9),
+             inset 0 0 28px rgba(53,166,255,.1),
+             0 0 23px rgba(30,137,255,.22)!important;
+}
+.quote-card,.deadline-strip{
+  background:linear-gradient(145deg,rgba(6,33,61,.9),rgba(2,14,32,.96))!important;
+}
+.quest-counter:not(.is-done),.boss-card:not(.is-cleared){
+  border-color:rgba(120,225,255,.73)!important;
+  border-left-color:#a5f4ff!important;
+  box-shadow:inset 0 0 27px rgba(27,126,224,.17),
+             0 0 19px rgba(41,155,255,.22)!important;
+}
+.quest-counter:not(.is-done) .quest-icon,
+.boss-card:not(.is-cleared) .boss-mark,
+.next-mission-icon,
+.metric-sigil{
+  filter:drop-shadow(0 0 7px rgba(114,230,255,.67))!important;
+}
+.xp-progress,.quest-mini-meter span,.boss-meter span{
+  box-shadow:0 0 12px rgba(94,215,255,.69),
+             0 0 22px rgba(36,146,245,.28)!important;
+}
+.ring-ticks{
+  box-shadow:inset 0 0 18px rgba(35,141,218,.25),
+             0 0 15px rgba(56,178,255,.2)!important;
+}
+.ring-inner strong{text-shadow:0 0 12px rgba(164,242,255,.7),0 0 28px rgba(40,145,255,.25)!important}
+.boot-content,.event-panel{
+  border-color:rgba(171,241,255,.79)!important;
+  box-shadow:inset 0 0 48px rgba(29,134,225,.14),
+             0 0 27px rgba(53,177,255,.23),
+             0 0 67px rgba(21,105,223,.1)!important;
+}
+.system-control-dialog[open]{
+  box-shadow:inset 0 0 42px rgba(25,120,240,.15),
+             0 0 38px rgba(35,167,255,.29)!important;
+}
+.system-key:focus-visible,.system-choice:focus-visible,
+.system-picker-trigger:focus-visible,.modal button:focus-visible,
+.nav-tab:focus-visible{
+  outline:2px solid #c9f6ff!important;outline-offset:2px!important;
+}
+
+/* Aggressive overflow discipline without hiding content. */
+*,*::before,*::after{box-sizing:border-box;}
+.app-screen,.screens,.screen-heading,.quest-head,.boss-head,
+.quest-counter,.boss-card,.metrics,.metric,.attribute,.profile-details,
+.dossier-identity,.archive-summary,.analytics,.achievement-overview,
+.quote-card,.quote-line,.system-editor-display,
+.modal-card,.system-control-card{
+  min-width:0;
+}
+.brand,.brand-copy,.brand-copy strong{min-width:0;max-width:100%;}
+.brand-copy strong,.brand-copy .micro-text{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.system-online,.brand-mark{flex-shrink:0;}
+.player-identity h1,.player-name,.profile-summary strong,
+.quest-title,.quest-detail,.boss-copy strong,.boss-copy p,
+.achievement-item strong,.achievement-item p,
+.profile-details strong,.metric strong,.quote-line p,
+.source-quote,.source-author,.event-panel h2,.event-panel p,
+.screen-heading h1,.screen-heading p,.quests-section h2,
+.boss-head h3,.boss-xp,.quest-xp,.system-editor-display,
+.achievement-overview strong,.next-mission-copy strong,
+.next-mission-copy small{
+  max-width:100%;overflow-wrap:anywhere;word-break:normal;
+}
+.quest-main,.boss-copy,.next-mission-copy,.metric,.attr-main,.profile-summary>div{min-width:0;}
+.quest-counter .quest-title,.boss-card .boss-copy strong{white-space:normal!important;}
+.quest-actions,.boss-controls div,.quest-counter-controls{flex-shrink:0;}
+.quest-xp,.boss-xp{white-space:nowrap;font-size:clamp(9px,2.6vw,12px)!important;}
+.metric>span:last-child{overflow-wrap:anywhere;line-height:1.4;text-align:center;}
+.metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+.system-choice{min-width:0;overflow-wrap:anywhere;}
+.system-choice>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere;}
+.system-picker-trigger>span:first-child{min-width:0;flex:1;overflow-wrap:anywhere;}
+.system-control-actions{flex-wrap:wrap;}
+.modal-card{padding:clamp(14px,4vw,25px)!important;}
+.modal{max-width:calc(100vw - 24px)!important;}
+.boot-content{max-width:calc(100vw - 24px)!important;}
+.quote-line p{white-space:normal;}
+@media(max-width:370px){
+  .compact-topbar .brand-copy strong{font-size:13px!important;letter-spacing:.5px!important;}
+  .metric>span:last-child{font-size:7px!important;letter-spacing:.3px!important;}
+  .status-panel{padding:15px 12px 0!important;}
+  .status-primary{gap:5px!important;}
+  .ascension-ring{width:88px!important;height:88px!important;}
+  .player-identity .gradient-text{letter-spacing:.9px!important;font-size:11px!important;}
+  .quest-counter{padding:10px!important;}
+  .boss-card{padding:10px!important;}
+  .quest-xp,.boss-xp{font-size:9px!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  .modal[open]::before,.holo-panel::after,.glitch-beam{animation:none!important;}
+}
+/* Give the final controls room to scroll entirely ABOVE the navigation.
+   An interactive control beneath the fixed dock previously received dock taps. */
+.scroll-region{padding-bottom:110px!important;scroll-padding-bottom:102px;}
+#screen-home{padding-bottom:110px!important;scroll-padding-bottom:102px;}
+#screen-quests .boss-list{padding-bottom:100px!important;scroll-padding-bottom:100px;}
+#screen-quests .quest-list{padding-bottom:110px!important;}
+/* Respect the bottom of the top-layer modals without hiding their actions. */
+.modal[open]{scroll-padding-bottom:25px;}
