@@ -1,4 +1,4 @@
-const CACHE = 'system-quests-v4-7';
+const CACHE = 'system-quests-v5-0';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

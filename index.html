@@ -39,7 +39,7 @@
   <header class="topbar compact-topbar">
     <div class="brand" aria-label="The System">
       <span class="brand-mark" aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></span>
-      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.04.7</span><strong>THE <em>SYSTEM</em></strong></span>
+      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.05.0</span><strong>THE <em>SYSTEM</em></strong></span>
     </div>
     <div class="system-online"><span class="online-orb"></span><span>ONLINE</span></div>
   </header>
@@ -87,10 +87,10 @@
         <div class="deadline-left"><span class="deadline-sigil" aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/><path d="M12 1v2M12 21v2"/></svg></span><div><span class="deadline-title">DAILY RESET IN</span><span id="home-deadline-note" class="deadline-note">QUESTS RESET AT MIDNIGHT</span></div></div>
         <time id="home-countdown" class="deadline-clock" role="timer" aria-live="off">--:--:--</time>
       </section>
-      <section class="quote-card holo-panel" aria-label="Daily motivation — 365 quotes">
+      <section class="quote-card holo-panel" aria-label="Daily motivation with linked sources">
         <div class="quote-card-top"><span>✦ DAILY RESOLVE</span><span id="quote-category">SYSTEM MESSAGE</span></div>
         <div class="quote-line" id="quote-line"><span class="quote-glyph" aria-hidden="true">“</span><p id="quote-text">Every small victory is experience gained.</p></div>
-        <div class="quote-card-bottom"><span id="quote-author">THE SYSTEM</span><button id="next-quote" type="button" aria-label="Show another motivational quote" title="Next quote">NEXT <span aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.7 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.3-3"/></svg></span></button></div>
+        <div class="quote-card-bottom"><span id="quote-author">THE SYSTEM</span><button id="quote-source" class="quote-source-button" type="button" aria-label="View quote source">SOURCE</button><button id="next-quote" type="button" aria-label="Show another motivational quote" title="Next quote">NEXT <span aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.7 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.3-3"/></svg></span></button></div>
       </section>
       <p class="screen-footnote">YOUR PROGRESS IS RECORDED ON THIS DEVICE</p>
     </section>
@@ -101,6 +101,8 @@
 
 
 <div class="quest-head"><div><h2 id="quest-heading">DAILY <span>QUESTS</span></h2><p>Clear your objectives. Earn experience. Ascend.</p></div><button class="holo-button" id="add-button" type="button"><span>＋</span> ADD QUEST</button></div>
+<div class="mission-switch" role="group" aria-label="Quest type"><button id="daily-mode" type="button" class="is-selected" aria-pressed="true">DAILY QUESTS</button><button id="boss-mode" type="button" aria-pressed="false">WEEKLY BOSSES</button></div>
+<div id="daily-quest-pane" class="quest-pane">
 <div class="quest-deadline" id="quest-deadline" data-urgency="normal" aria-label="Time left before daily quest reset">
   <span id="quest-deadline-status" class="quest-deadline-status">SYSTEM DEADLINE · MIDNIGHT</span>
   <time id="quest-countdown" class="quest-deadline-clock" role="timer" aria-live="off">--:--:--</time>
@@ -109,6 +111,9 @@
 <div class="quest-meter"><div id="quest-meter-bar"></div></div>
 <div aria-live="polite" class="quest-list scroll-region" id="quests" role="region" aria-label="Daily quest list" tabindex="0"></div>
 <div class="all-cleared" hidden="" id="all-cleared">✧   DAILY QUESTS CLEARED   ✧</div>
+</div>
+<div id="weekly-quest-pane" class="quest-pane boss-pane" hidden>
+<div class="boss-head"><div><span class="boss-eyebrow">[ WEEKLY RAID ]</span><h3>BOSS QUESTS</h3><p id="boss-reset-text">RESETS MONDAY 00:00</p></div><button id="add-boss" type="button" class="holo-button">+ NEW BOSS</button></div><div id="boss-progress-label" class="boss-summary">0 / 2 BOSSES DEFEATED</div><div id="boss-list" class="boss-list scroll-region" role="region" tabindex="0" aria-label="Weekly boss quests"></div></div>
 </section>
     </section>
     <section class="app-screen" id="screen-record" data-screen="record" aria-label="Record" tabindex="-1" hidden>
@@ -126,6 +131,8 @@
 <div class="section-prehead"><span class="kicker">[ ASCENSION PATH ]</span><span class="serial">RANK MILESTONES</span></div>
 <div class="rank-steps" id="rank-steps"></div>
 </section>
+<section class="analytics holo-panel" aria-labelledby="analytics-heading"><div class="section-prehead"><span class="kicker">[ PROGRESSION ANALYSIS ]</span><span class="serial">REAL ACTIVITY DATA</span></div><h3 id="analytics-heading">HUNTER INTELLIGENCE</h3><div class="analytics-stats"><div><small>ACTIVE DAYS</small><strong id="analytics-days">0</strong></div><div><small>QUESTS CLEARED</small><strong id="analytics-completions">0</strong></div><div><small>BEST STREAK</small><strong id="analytics-best-streak">0</strong></div><div><small>RAIDS CLEARED</small><strong id="analytics-raids">0</strong></div></div><div class="analytics-chart-label">EXPERIENCE EARNED · LAST 14 DAYS</div><div id="analytics-bars" class="analytics-bars" aria-label="Experience earned each of the past 14 days"></div><div class="analytics-chart-label">EXPERIENCE BY CATEGORY</div><div id="analytics-categories" class="analytics-categories"></div></section>
+</div>
     </section>
     <section class="app-screen" id="screen-profile" data-screen="profile" aria-label="Profile" tabindex="-1" hidden>
       <div class="screen-eyebrow"><span>[ 04 / HUNTER ]</span><span>PERSONAL RECORD</span></div>
@@ -144,9 +151,11 @@
 <div class="attribute"><span class="attr-icon"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7V2Z"/></svg></span><div class="attr-main"><span>WILLPOWER <small>MIND</small></span><div class="attr-track"><i id="attr-wil-bar"></i></div></div><strong id="attr-wil">10</strong></div>
 </div>
 </section>
-      <div class="profile-details holo-panel"><div><small>HUNTER TITLE</small><strong id="current-title">NOVICE CHALLENGER</strong></div><div><small>CLASSIFICATION</small><strong id="current-class">QUESTBOUND HUMAN</strong></div></div>
+      
+<section class="achievement-overview holo-panel" aria-label="Achievements and titles"><div class="section-prehead"><span class="kicker">[ HUNTER ACCOMPLISHMENTS ]</span><span class="serial">PROGRESS MILESTONES</span></div><div class="achievement-overview-line"><div><strong id="achievements-count">0 / 12</strong><small>ACHIEVEMENTS UNLOCKED</small></div><button id="show-achievements" type="button" class="small-holo-button">VIEW ALL →</button></div><label class="hunter-title-label" for="title-select">EQUIPPED TITLE</label><select id="title-select" class="title-select" aria-label="Select hunter title"><option value="">NOVICE CHALLENGER</option></select></section>
+<div class="profile-details holo-panel"><div><small>HUNTER TITLE</small><strong id="current-title">NOVICE CHALLENGER</strong></div><div><small>CLASSIFICATION</small><strong id="current-class">QUESTBOUND HUMAN</strong></div></div>
       <button class="settings-cta" id="manage-button" type="button"><span><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z"/><circle cx="12" cy="11.2" r="3.1"/></svg></span> PROFILE, SETTINGS & BACKUPS <span>→</span></button>
-      <p class="screen-footnote">THE SYSTEM // VERSION 0.4.7</p>
+      <p class="screen-footnote">THE SYSTEM // VERSION 0.5.0</p>
       </div>
     </section>
   </div>
@@ -156,6 +165,8 @@
     <button type="button" class="nav-tab is-active" data-view="home" aria-controls="screen-home" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Home</span></button><button type="button" class="nav-tab " data-view="quests" aria-controls="screen-quests" aria-current="false"><span class="nav-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6l1 1 2-3M3 12l1 1 2-3M3 18l1 1 2-3"/></svg></span><span class="nav-label">Quests</span></button><button type="button" class="nav-tab " data-view="record" aria-controls="screen-record" aria-current="false"><span class="nav-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h17M8 15l4-4 3 3 6-7"/><path d="M19 7h2v2"/></svg></span><span class="nav-label">Record</span></button><button type="button" class="nav-tab " data-view="profile" aria-controls="screen-profile" aria-current="false"><span class="nav-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="nav-label">Profile</span></button>
   </div>
  </nav>
+
+ <dialog id="boss-dialog" class="modal"><form id="boss-form" class="modal-card"><div class="dialog-header"><span class="kicker">[ WEEKLY RAID CONFIGURATION ]</span><span>◇</span></div><h2 id="boss-form-title">NEW BOSS QUEST</h2><label>MISSION NAME<input id="boss-title" required maxlength="56" placeholder="e.g. Study Marathon"></label><label>DESCRIPTION<input id="boss-detail" maxlength="110" placeholder="Finish a major weekly objective"></label><div class="form-grid"><label>TARGET<input id="boss-target" required type="number" min="1" max="100000" value="5"></label><label>UNIT<input id="boss-unit" maxlength="16" value="sessions"></label></div><div class="form-grid"><label>INCREMENT<input id="boss-step" required type="number" min="1" max="100000" value="1"></label><label>XP REWARD<input id="boss-xp" required type="number" min="20" max="1000" value="150"></label></div><label>CATEGORY<select id="boss-category"><option value="focus">FOCUS</option><option value="fitness">FITNESS</option><option value="craft">CREATION</option><option value="mind">MIND</option></select></label><div class="form-actions"><button id="cancel-boss" type="button" class="text-button">CANCEL</button><button type="submit" class="primary-button">SAVE BOSS</button></div></form></dialog>
  <dialog class="modal" id="quest-dialog">
 <form class="modal-card" id="quest-form">
 <div class="dialog-header"><span class="kicker">[ SYSTEM EDITOR ]</span><span class="dialog-deco">✧</span></div>
@@ -168,6 +179,9 @@
 <div class="form-actions"><button class="text-button" id="cancel-quest" type="button">CANCEL</button><button class="primary-button" type="submit">SAVE QUEST</button></div>
 </form>
 </dialog>
+
+ <dialog class="modal" id="source-dialog"><div class="modal-card"><div class="dialog-header"><span class="kicker">[ QUOTE PROVENANCE ]</span><span>◇</span></div><h2>ORIGINAL SOURCE</h2><p id="source-quote" class="source-quote"></p><p id="source-author" class="source-author"></p><p id="source-label" class="dialog-copy"></p><p id="source-evidence" class="source-evidence"></p><a id="source-link" class="wide-action source-external" target="_blank" rel="noopener noreferrer" href="#">OPEN SOURCE ↗</a><div class="form-actions"><button class="text-button" id="close-source" type="button">CLOSE</button></div></div></dialog>
+<dialog id="achievements-dialog" class="modal achievement-dialog"><div class="modal-card"><div class="dialog-header"><span class="kicker">[ HUNTER ACCOMPLISHMENTS ]</span><span>◇</span></div><h2>ACHIEVEMENT ARCHIVE</h2><p class="dialog-copy">Milestones follow your saved history. Correcting progress may relock a title.</p><div id="achievement-list" class="achievement-list scroll-region"></div><div class="form-actions"><button id="close-achievements" type="button" class="text-button">CLOSE</button></div></div></dialog>
  <dialog class="modal" id="settings-dialog">
 <div class="modal-card">
 <div class="dialog-header"><span class="kicker">[ SYSTEM CONFIGURATION ]</span><span class="dialog-deco"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z"/><circle cx="12" cy="11.2" r="3.1"/></svg></span></div>
@@ -175,6 +189,11 @@
 <label>HUNTER NAME<input autocomplete="nickname" id="profile-name" maxlength="28" placeholder="PLAYER 01"/></label>
 <button class="wide-action" id="save-profile" type="button">✧ SAVE HUNTER NAME</button>
 <label class="switch-row"><input checked="" id="effects-toggle" type="checkbox"/><span>ENABLE HOLOGRAPHIC EFFECTS<small>Animations and floating particles (disable to save battery)</small></span></label><label class="switch-row"><input checked="" id="daily-briefing-toggle" type="checkbox"/><span>DAILY SYSTEM BRIEFING<small>Show a System notification the first time you open the app each day</small></span></label>
+
+<label class="switch-row"><input id="sound-toggle" type="checkbox"><span>SYSTEM SOUND EFFECTS<small>Original synthesized feedback · muted by default</small></span></label>
+<label class="switch-row"><input id="reminder-toggle" type="checkbox"><span>IN-APP DEADLINE REMINDERS<small>Alerts while THE SYSTEM is open (not background push)</small></span></label>
+<button class="wide-action" type="button" id="test-notification">TEST IPHONE NOTIFICATION PERMISSION</button>
+<p class="dialog-copy">iOS notifications while the app is closed require a push server; free static GitHub Pages hosting cannot schedule them by itself. This version offers in-app deadline alerts and an optional one-time OS notification test.</p>
 <p class="dialog-copy">Progress is saved on this device. Export backups before resetting your browser, deleting the home-screen app, or changing phones.</p>
 <button class="wide-action" id="export-button" type="button">↓ EXPORT PROGRESS (.JSON)</button>
 <button class="wide-action" id="import-button" type="button">↑ RESTORE FROM BACKUP</button><button class="wide-action" id="check-update-button" type="button">↻ CHECK FOR APP UPDATES</button>

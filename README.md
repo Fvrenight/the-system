@@ -1,13 +1,15 @@
-# THE SYSTEM — v0.4.7 · Holographic UX refinement
+# THE SYSTEM — v0.5.0 · RPG Systems Update
 
-Updates existing v0.4.6. No storage migrations or backend changes.
+This version adds five subsystems while preserving the existing IndexedDB database and progression format:
 
-- Home scrolls within its own view; app shell, iPhone header and bottom navigation stay fixed.
-- Quote switching uses glitch-out and holographic reconstruction, with consistent sans-serif interface typography.
-- iPhone 16 / Plus / Pro layout refined using `viewport-fit=cover`, `100dvh`, and safe-area insets.
-- Every app launch displays a `WELCOME, [PLAYER NAME]` initialization sequence that deforms into the app. A SKIP INTRO button is provided; reduced motion/disabled effects use a minimal reveal.
-- Former emoji symbols (timer, Strength, settings) and quest category/edit controls now use consistent SVG outline icons.
-- Each tab materializes in staggered holographic panels, then settles into a stable interface.
-- Cache version is `system-quests-v4-7` so the installed PWA can fetch updates.
+1. Source-aware quote browser. The previous 318 AI-written/general quote entries are removed. This release starts with a **59-entry source-linked library** of source-linked dialogue and real-world quotations. Character dialogue references include community transcript links; exact wording is not independently authenticated against licensed footage. The 365-day no-repeat promise is **temporarily suspended** rather than mislabeling fabricated quotes as real. Each quote has a SOURCE button.
+2. Achievements and equipable hunter titles, computed from actual lifetime history. No free XP is granted by achievement unlocks.
+3. Weekly Boss Quests with custom targets, corrections, weekly Monday reset, and XP bonuses. Daily quests keep their existing behavior.
+4. Record analytics from historical XP, category activity, active days, completions and best streak.
+5. Opt-in synthesised sound and in-app time warnings; a **test notification permission** button. GitHub Pages cannot deliver reliable timed background alerts without an external push service.
 
-Keep the progress and quest history stored on your iPhone: export a JSON backup before deploying. Upload the folder *contents* to your existing GitHub Pages repository; do **not** delete your installed app to update it. The 365 quotes, source CSV and existing quest progression are unchanged.
+**Updating:** export a JSON backup first. Replace the website files at your GitHub Pages repo root; keep the existing installed PWA (do not delete). Reload while online, restart the phone if caching persists. The service-worker cache is bumped to system-quests-v5-0.
+
+**Privacy:** No server, accounts, tracking or push subscription. All data stays local. Sound is off by default.
+
+**Quote limitation:** Authorship and wording of anime dub/subtitles vary. Real historical quotes link to specific source or reference pages, some secondary; existing character quotations have community-transcript references and should not be represented as independently authenticated. This is a conservative first curation, not a claim of 365 independently authenticated quotes. Add only new source-backed entries after auditing provenance.

@@ -11,7 +11,11 @@ const DEFAULTS = [
   { id: 'read', title: 'Mental Discipline', detail: 'Read for at least 15 minutes', category: 'mind', xp: 15, target: 15, unit: 'min', step: 5 },
   { id: 'plan', title: 'Tomorrow’s Strategy', detail: 'Plan your priorities for tomorrow', category: 'focus', xp: 10, target: 1, unit: 'session', step: 1 }
 ];
-let state = { quests: DEFAULTS.map(q => ({ ...q })), log: {}, progress: {}, profile: { name: 'PLAYER 01' } };
+const DEFAULT_BOSSES = [
+  {id:'boss-study',title:'Study Marathon',detail:'Accumulate six hours of focused learning',category:'focus',target:360,unit:'minutes',step:30,xp:180},
+  {id:'boss-training',title:'Training Campaign',detail:'Complete four training sessions this week',category:'fitness',target:4,unit:'sessions',step:1,xp:150}
+];
+let state = { quests: DEFAULTS.map(q => ({ ...q })), log: {}, progress: {}, profile: { name: 'PLAYER 01', selectedTitle: '' }, bossQuests: DEFAULT_BOSSES.map(b=>({...b})), bossProgress: {}, bossLog: {}, achievements: {} };
 let db = null;
 let writeQueue = Promise.resolve();
 let editingId = null;
@@ -39,372 +43,420 @@ const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 // Episode references are recorded per character quote (English wording may
 // vary between licensed subtitle/dub/manhwa translations).
 const QUOTES = [
-  { text: "Arise.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 21", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865" },
-  { text: "Do the work your future self will be glad you started.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Discipline begins when the easy option stops being enough.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "The hardest promise to keep is the one you make in private.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Consistency is a quiet form of courage.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "You do not need permission to become more capable.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "The routine is your training ground, not your prison.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "A completed promise is worth more than a perfect plan.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "If the king does not lead, then how can he expect his subordinates to follow?", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "When your mood changes, let your standard remain.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Master the ordinary day and the extraordinary will follow.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Small acts of control build a life you can trust.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Your discipline is strongest when no one is keeping score.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Start with one step. Momentum does not demand a grand entrance.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "You can build a great day out of a few honest minutes.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "A single task completed is one less obstacle in your path.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "I've been leveling up this entire time.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 6", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865" },
-  { text: "Do not chase a perfect streak; build a reason to return.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "Progress is the sum of ordinary actions repeated well.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "The next five minutes are yours to shape.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "Action turns distant goals into something you can measure.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "Begin before you feel ready. Readiness grows through doing.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "A slow day can still be a step forward.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "Before creation there must be destruction.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "One more page, one more rep, one more attempt: keep moving.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "The first task is the gate. The next task is your ascent.", author: "THE SYSTEM", source: "MOMENTUM" },
-  { text: "Knowledge grows every time you return to a hard question.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Study until the unfamiliar becomes something you can explain.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Your future skill is hiding inside today's confusion.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "A focused hour is an investment in every hour that follows.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Ask better questions and your understanding will deepen.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "If one hit won't cut it, then I'll keep going!", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 ANIME", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337909" },
-  { text: "Patience with the basics creates freedom with the advanced.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "You are allowed to be a beginner and still be ambitious.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Each mistake reveals a place your knowledge can expand.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Learn the rule, then learn when the rule matters.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Practice is how talent becomes something dependable.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "An open book is a doorway. Walk through it with intention.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Build the rough version. Perfection has no first draft.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "If my soul stands in the way, then I'll toss it aside.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Your ideas deserve the chance to become real.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Create something small today that yesterday did not have.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "A finished prototype teaches more than an imagined masterpiece.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Make, test, improve. That is how ambitious work gets done.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "The project becomes possible one solved problem at a time.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Do not confuse a slow build with a failed build.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Skill is built in the edits nobody sees.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "All of my fighting to get stronger... It was all for this.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 S2", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=357284" },
-  { text: "One clean improvement is still a victory for your craft.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Keep your vision large and your next action concrete.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "The strongest creations survive many imperfect beginnings.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "The body remembers the effort you choose to repeat.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Train to become capable, not merely to look capable.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "One steady rep can begin a lifelong transformation.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Yes, I have no choice but to move forward.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Recovery is part of strength, not a retreat from it.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Your pace can be modest while your commitment stays fierce.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Respect the limits of today while expanding those of tomorrow.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Show up for the workout you can do, not the one you imagined.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Strength is built by returning, not by never resting.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Each honest session adds another layer of confidence.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "A stronger version of you is shaped by ordinary training.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "This is a perfect opportunity to level up.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 S2", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=357372" },
-  { text: "Progress lives in good form and consistent effort.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Fear can travel with you. It does not have to lead.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "The brave choice is often the small one made on time.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Walk into difficulty with a plan, not a guarantee.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Your next attempt does not need to resemble your last failure.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Courage is choosing the task even while doubt speaks.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "You can be uncertain and still move with purpose.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Regardless, what I want... is TOMORROW!!!", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "The obstacle is real; so is your ability to learn.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Do not let a temporary feeling make a permanent decision.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Step toward what matters before comfort talks you away.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "A challenging path can reveal a more resourceful you.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Confidence follows evidence. Give yourself something to prove.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Choose the mission that moves the day forward most.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "A clear priority is worth more than a crowded to-do list.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "I can't let this chance slip by.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 16", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865" },
-  { text: "Plan with ambition. Execute with precision.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Protect your attention like the resource it is.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "What you decline can matter as much as what you pursue.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "The best strategy includes time to adapt.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Measure what matters, then improve one thing at a time.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Solve the next bottleneck instead of fearing the whole climb.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "But even in my lies, I refused to give up in despair.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "A realistic schedule can outperform a heroic promise.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Good decisions compound when you review them honestly.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Lead your day before the day starts leading you.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "A missed day is an interruption, not an identity.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Begin again without turning the restart into a punishment.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "You have already survived days you once thought impossible.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "A setback can teach you how to return wiser.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "We're called hunters for a reason.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 6", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865" },
-  { text: "Be patient with the process and demanding of your effort.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "The next chapter is not required to repeat the last one.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Persistence is the art of returning with better tools.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "You do not lose your potential when you lose your rhythm.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Repair the routine. Keep the dream.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "A difficult week does not define a determined year.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Rest, recalibrate, and continue the mission.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "I have returned, Your Highness, and I've come back to change everything.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Lead yourself with the standards you ask of others.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Responsibility begins long before anyone gives you a title.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Earn trust through the actions you repeat.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "The strongest leader listens before choosing a direction.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "An ambitious goal deserves a calm mind and a clear plan.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Build the kind of character that can carry bigger success.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Leadership is visible in your choices before your achievements.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "I need to get up close, regardless of the risk.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 ANIME", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337906" },
-  { text: "Your example is a message that needs no announcement.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Make the difficult decision easier by preparing early.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "People grow when you help them discover what they can do.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Success becomes meaningful when you use it to lift others.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "A sustainable pace is one you can return to tomorrow.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "Keep room in your life for the people behind your goals.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "The trick of real combat is that everyone is human.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Growth is not measured only by how tired you become.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "Celebrate the step without forgetting the destination.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "Let ambition challenge you without consuming you.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "Make time to notice the life you are working to improve.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "A good system leaves space for being human.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "A lighter day can protect the strength of the next one.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "Your worth is larger than any streak, score, or title.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "But for some reason... I don't feel intimidated enough to give up.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 6", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865" },
-  { text: "Take pride in the process, not just the result.", author: "THE SYSTEM", source: "BALANCE" },
-  { text: "Let discipline decide what motivation cannot.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "One clear objective beats a hundred competing ambitions.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Push through the final honest repetition, not through injury.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "A difficult concept becomes manageable when you return to it.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Make the next move serve the larger objective.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Fear is information, not a final instruction.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "The world has to change, so I will change it.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Build the draft that gives your idea a shape.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Yesterday is data, not a sentence.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Choose goals large enough to demand a better process.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Lead with the habits you want others to trust.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "The tree grows while nobody can see its roots.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Know what the effort is meant to protect.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Prove your commitment before asking for recognition.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "I've gotten strong enough to stand my ground against a C-Rank boss.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 6", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865" },
-  { text: "Delete the distraction before it becomes your plan.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Train the body you have while building the one you want.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Ask the question that reveals what you still misunderstand.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "A plan needs a starting point, not endless refinement.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "The first attempt is allowed to be imperfect.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "An unfinished feature cannot teach you what users feel.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "You can restart without erasing what you learned.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "The only ones who should kill are those prepared to be killed.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "A powerful future requires ordinary days used well.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "The first person you must manage is yourself.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Practice the fundamentals until they become reliable.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Your scoreboard should serve your life, not define it.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Show up especially when the result feels distant.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Focus is a decision to leave lesser things unfinished.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "That's today's daily quest done.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 22", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865" },
-  { text: "Leave the session stronger in habit, not just fatigue.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Study for understanding, not the illusion of recognition.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Know which battles are worth your attention today.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Walk toward what matters with open eyes.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Make something small, then make it undeniable.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Missed progress calls for adjustment, not self-contempt.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Your ambitions should stretch your skill, not erase your life.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Wallow in remorse when you have time for it!", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Listen long enough to learn what the room needs.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Long projects are built from short sessions kept faithfully.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Choose work that makes your values more visible.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Stop renegotiating the promise you made yesterday.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Give your sharpest hour to your hardest problem.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Controlled effort is more impressive than reckless intensity.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "The page you reread carefully may change everything.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "I work in a world where survival of the fittest is the reality.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 ANIME", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337953" },
-  { text: "An advantage means little if you never use it.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "You can act bravely without feeling fearless.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Ship the useful version before dreaming of the perfect one.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Find the lesson; leave the unnecessary shame behind.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Work toward the position by practicing the responsibilities.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Authority without accountability is a fragile shortcut.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "A slow result can still be a correct result.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "You think ideals alone can change the world?!", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Meaning gives persistence a direction worth defending.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Every excuse spends time you could invest in action.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Clarity turns a mountain into a sequence of steps.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Recovery is how yesterday's training becomes tomorrow's strength.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Turn confusion into a list of specific questions.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Prepare an alternative before the original plan fails.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "This isn't a coincidence. It's not charity.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 ANIME", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337963" },
-  { text: "The difficult conversation may be the honest next quest.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Your best creative tool is regular practice.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "One difficult day cannot explain your whole story.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Learn what success costs before promising to pay it.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Give credit generously and take responsibility seriously.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Do not demand instant proof from a lifelong skill.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Let gratitude keep ambition from becoming empty.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "There's nothing in the world that you and I can't do together.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Choose a standard that survives an inconvenient morning.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Guard the first hour; it sets the tone for everything.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Your future endurance starts with today's manageable challenge.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Your knowledge grows where your patience meets difficulty.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "See the costs, then choose with conviction.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Confidence grows when you collect evidence of courage.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Progress can be ugly before it becomes beautiful.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "It wants me strong.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 ANIME", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337965" },
-  { text: "Keep the goal; change the route when reality requires it.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Opportunity favors preparation you cannot always display.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Be clear when decisions are difficult.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "It is fine to be a beginner at something important.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Do not trade every good thing for one distant achievement.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Leave fewer promises unfinished than you did yesterday.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "The task in front of you deserves your full attention.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "No matter what, I'll always reject the world you envision.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Let your form show the same discipline as your ambition.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "One solved problem is better than ten skimmed solutions.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "If the route is blocked, protect the destination.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "It takes strength to begin again without applause.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Let the prototype answer a question imagination cannot.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "You become resilient by practicing the return.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Right. The dungeons are where I belong.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 S2", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=355855" },
-  { text: "The next level demands new habits, not louder promises.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Your consistency sets a standard before your words do.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Trust the process, but inspect the evidence.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "A successful day can include kindness and rest.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Your routine should answer to your purpose, not your mood.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "A quiet desk can be a powerful training ground.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Measure improvement in capability, not just appearance.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "I have no time to make the wrong choice!", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://codegeassepisodetranscripts.wordpress.com/15-the-cs-world/" },
-  { text: "Explain the lesson aloud; discover what you truly know.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Winning a minute means nothing if you lose the day.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Doubt does not get the final vote.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Fix one rough edge; the whole design gets sharper.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "A broken schedule can be repaired one decision at a time.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Think beyond applause and build something that lasts.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Protect the team from avoidable chaos.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "If the system wants to use me, then I'll use it, too.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 ANIME", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337968" },
-  { text: "Patient work is not passive work.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Remember who you hope to help with your strength.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Small obligations completed faithfully create uncommon freedom.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Do not reward distraction with the best part of your day.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Each session is a vote for a stronger everyday life.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "You earn confidence by testing understanding honestly.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Choose the move that creates better moves tomorrow.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "No, living just to die is too sad!", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://codegeassepisodetranscripts.wordpress.com/15-the-cs-world/" },
-  { text: "Let preparation turn anxiety into a workable plan.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Creative work needs both freedom and deadlines.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Endurance is built from honest rest and renewed effort.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Do not let the destination excuse carelessness on the way.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "A good leader improves the system, not just the outcome.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "The strongest foundation is rarely the most exciting part.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Build a future that your present self would recognize.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Weren't you the one who said nothing that happens in a dungeon ever gets out?", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 6", reference: "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865" },
-  { text: "Make your next action louder than your next excuse.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Concentration is a skill; train it deliberately.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Do not confuse pain with proof of progress.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Review the mistake until it becomes useful information.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "The strongest plan accounts for your human limits.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Not every risk is wise; choose the ones worth taking.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "That's wrong! We call it life because we feel it!", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://codegeassepisodetranscripts.wordpress.com/15-the-cs-world/" },
-  { text: "Your first version is a doorway, not a verdict.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Your next attempt deserves an updated plan.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Make the future concrete enough to work on today.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Explain the mission so others can move with confidence.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Good things need time and deliberate attention.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "What matters deserves attention beyond the urgent.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Self-respect grows when your actions match your intentions.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "I feel like something within me is lost every time I get stronger.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 MANHWA CH 34", reference: "https://animechad.com/solo-leveling-quotes/" },
-  { text: "Pick the next action, then let everything else wait.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "A stronger body is built from repeated sensible decisions.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Deep curiosity stronger than the fear of being wrong.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Clarity is a competitive advantage you can practice.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Accept uncertainty without surrendering your direction.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Better systems emerge from honest tests and revisions.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Treat a setback as a report from the field.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "People lie to survive. No one is blameless.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Your ambition is strongest when paired with patience.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Confidence is strongest when it makes room for questions.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Let the timeline be honest rather than impressive.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Victory is richer when you know what it was for.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Keep the commitment even when nobody will ask about it.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Your attention builds the world your habits inhabit.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Consistency trains the mind alongside the muscles.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "If you guys are hunters, I'm saying you should be ready to become hunted.", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 6", reference: "https://moviesense.io/solo-leveling/quotes" },
-  { text: "Knowledge compounds when you revisit it before forgetting.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Do not confuse activity with strategic movement.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "The next door opens when you try the handle.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "If a task is too large, make its smallest real component.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Get back to the work while the lesson is fresh.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Success is easier to carry with character underneath it.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "That's right! It wasn't me who was wrong! It was the world!", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Choose honesty when the easier story would flatter you.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "You can move slowly without moving backward.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Let your convictions travel with your opportunities.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Consistency is ambition without an audience.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Leave noise outside the room where you do meaningful work.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "The final rep matters; so does knowing when to stop.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "The best study plan includes a reason to think.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "I've gotta get stronger!", author: "SUNG JINWOO", source: "SOLO LEVELING \u00b7 EP 4", reference: "https://www.youtube.com/watch?v=qA_XGHbeK-s" },
-  { text: "The right question can overturn an entire bad plan.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Action exposes fears that imagination makes enormous.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Finished work creates evidence that potential never can.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Response matters more than the drama of the obstacle.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Develop the judgment your future role will require.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Great teamwork is built in the small reliable moments.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Choose a pace that respects both ambition and reality.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "I have no room in my life for deities right now.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Your character is part of the result.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "The clock does not negotiate; neither should your priorities.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Find the difficult question and stay until it yields.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Practice until movement feels like confidence.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Build the skill, not merely the score.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Good judgment is often patient before it is decisive.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Your past hesitation does not own your next decision.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Yes! I hereby accept the terms of your contract!", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Make room for experiments that might not succeed.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Not every defeat needs to become a personal identity.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Let your skills catch up to your vision.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Hold the standard and remember the human being.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "The first week cannot reveal the final potential.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "The journey should strengthen more than your résumé.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "I must spill yet more blood, so the blood already spilt will not be in vain.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Choose effort before comfort chooses for you.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Every interruption asks for a piece of your future.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "The hardest workout is sometimes the one you begin.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Stay with the problem longer than your first frustration.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Plan with evidence and execute without endless hesitation.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Take the step you can defend, not the one that impresses.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Do not protect an idea from the feedback it needs.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "I was sick to death of a world that couldn't be changed.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Let the next step be simple enough to take today.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Today's standards determine tomorrow's range of choices.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Prepare others to succeed without your constant presence.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Mastery hides inside repeated correction.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Choose standards that make success worth having.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "A discipline practiced quietly becomes strength used confidently.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Learn to be unreachable to things that do not matter.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "I, Lelouch vi Britannia, command you!", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "A purposeful walk counts when it keeps momentum alive.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "A better question can save an hour of guessing.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Your resources are finite; allocate them deliberately.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Being new is temporary; refusing to begin can last years.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "The work becomes yours when you stop only imagining it.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "You can lose momentum without losing direction.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Make your goals accountable to a real calendar.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "Yes... I... I destroy... the world... and create it... anew.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Let your decisions earn the trust your title cannot.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Finish today's portion without demanding tomorrow's reward.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Progress means more when you can share its benefits.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Create rules that protect the version of yourself you value.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "The fastest progress often begins by doing fewer things.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "Rest with intention; return with determination.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "I am Zero, the man who leads the Black Knights.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 S1", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Strong foundations make complex work feel lighter.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "A brilliant idea still needs a completed first step.", author: "THE SYSTEM", source: "STRATEGY" },
-  { text: "Bravery includes asking for help when you need it.", author: "THE SYSTEM", source: "COURAGE" },
-  { text: "Take pride in how carefully you solve the little problems.", author: "THE SYSTEM", source: "CREATION" },
-  { text: "Growth survives the days when progress is invisible.", author: "THE SYSTEM", source: "RESILIENCE" },
-  { text: "Create opportunities by becoming useful before you are noticed.", author: "THE SYSTEM", source: "AMBITION" },
-  { text: "The strongest teams can disagree without losing respect.", author: "THE SYSTEM", source: "LEADERSHIP" },
-  { text: "Shame and honor mean nothing to me.", author: "LELOUCH VI BRITANNIA", source: "CODE GEASS \u00b7 R2", reference: "https://en.wikiquote.org/wiki/Code_Geass" },
-  { text: "Give progress the time it needs to become durable.", author: "THE SYSTEM", source: "PATIENCE" },
-  { text: "Be ambitious enough to improve and grounded enough to appreciate.", author: "THE SYSTEM", source: "PURPOSE" },
-  { text: "Win the ordinary morning before chasing an extraordinary life.", author: "THE SYSTEM", source: "DISCIPLINE" },
-  { text: "Your most valuable work rarely shouts for attention.", author: "THE SYSTEM", source: "FOCUS" },
-  { text: "The strongest habit is one your future can sustain.", author: "THE SYSTEM", source: "STRENGTH" },
-  { text: "Learning becomes power when it changes what you can do.", author: "THE SYSTEM", source: "LEARNING" },
-  { text: "Progress rewards adaptation more than stubbornness.", author: "THE SYSTEM", source: "STRATEGY" },
-];
+  {
+    "text": "Arise.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 21",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Discipline equals freedom.",
+    "author": "JOCKO WILLINK",
+    "source": "Discipline Equals Freedom / Jocko Podcast",
+    "reference": "https://www.jockopodcast.com/obey-your-own-orders-discipline-vs-the-war-in-your-head/",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  },
+  {
+    "text": "If the king does not lead, then how can he expect his subordinates to follow?",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Don't Stop When You're Tired, Stop When You're Done.",
+    "author": "DAVID GOGGINS",
+    "source": "Official David Goggins merchandise · quoted motto",
+    "reference": "https://shop.davidgoggins.com/products/stay-hard-black-blended-tee",
+    "evidence": "OFFICIAL SOURCE — SHORT QUOTE"
+  },
+  {
+    "text": "If there is no struggle, there is no progress.",
+    "author": "FREDERICK DOUGLASS",
+    "source": "West India Emancipation speech (1857)",
+    "reference": "https://www.loc.gov/item/2023632628/",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  },
+  {
+    "text": "I've been leveling up this entire time.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 6",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "The universe is transformation; life is opinion.",
+    "author": "MARCUS AURELIUS",
+    "source": "Meditations, Book IV · George Long translation",
+    "reference": "https://en.wikiquote.org/wiki/Marcus_Aurelius",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  },
+  {
+    "text": "Before creation there must be destruction.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Some things are in our control and others not.",
+    "author": "EPICTETUS",
+    "source": "Enchiridion, 1",
+    "reference": "https://en.wikiquote.org/wiki/Epictetus",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  },
+  {
+    "text": "If one hit won't cut it, then I'll keep going!",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · ANIME",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337909",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Whatever you would make habitual, practice it.",
+    "author": "EPICTETUS",
+    "source": "Discourses · translated dialogue",
+    "reference": "https://en.wikiquote.org/wiki/Epictetus",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  },
+  {
+    "text": "If my soul stands in the way, then I'll toss it aside.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "All of my fighting to get stronger... It was all for this.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · S2",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=357284",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Be water, my friend.",
+    "author": "BRUCE LEE",
+    "source": "Bruce Lee: A Warrior’s Journey",
+    "reference": "https://en.wikiquote.org/wiki/Bruce_Lee:_A_Warrior%27s_Journey_(book)",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  },
+  {
+    "text": "Yes, I have no choice but to move forward.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Once I knew my seed, I was able to discover my muse.",
+    "author": "KOBE BRYANT",
+    "source": "The Players’ Tribune · My Muse (2015)",
+    "reference": "https://projects.theplayerstribune.com/legend-of-kobe-bryant/p/1",
+    "evidence": "FIRST-PERSON WRITING — SHORT EXCERPT"
+  },
+  {
+    "text": "This is a perfect opportunity to level up.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · S2",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=357372",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Regardless, what I want... is TOMORROW!!!",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I can't let this chance slip by.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 16",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "But even in my lies, I refused to give up in despair.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "We're called hunters for a reason.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 6",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I have returned, Your Highness, and I've come back to change everything.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I need to get up close, regardless of the risk.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · ANIME",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337906",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "The trick of real combat is that everyone is human.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "But for some reason... I don't feel intimidated enough to give up.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 6",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "The world has to change, so I will change it.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I've gotten strong enough to stand my ground against a C-Rank boss.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 6",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "The only ones who should kill are those prepared to be killed.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "That's today's daily quest done.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 22",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Wallow in remorse when you have time for it!",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I work in a world where survival of the fittest is the reality.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · ANIME",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337953",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "You think ideals alone can change the world?!",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "This isn't a coincidence. It's not charity.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · ANIME",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337963",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "There's nothing in the world that you and I can't do together.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "It wants me strong.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · ANIME",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337965",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "No matter what, I'll always reject the world you envision.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Right. The dungeons are where I belong.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · S2",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=355855",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I have no time to make the wrong choice!",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://codegeassepisodetranscripts.wordpress.com/15-the-cs-world/",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "If the system wants to use me, then I'll use it, too.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · ANIME",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?line_id=337968",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "No, living just to die is too sad!",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://codegeassepisodetranscripts.wordpress.com/15-the-cs-world/",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Weren't you the one who said nothing that happens in a dungeon ever gets out?",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 6",
+    "reference": "https://www.animecharactersdatabase.com/quotesbycharacter.php?cid=126865",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "That's wrong! We call it life because we feel it!",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://codegeassepisodetranscripts.wordpress.com/15-the-cs-world/",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I feel like something within me is lost every time I get stronger.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · MANHWA CH 34",
+    "reference": "https://animechad.com/solo-leveling-quotes/",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "People lie to survive. No one is blameless.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "If you guys are hunters, I'm saying you should be ready to become hunted.",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 6",
+    "reference": "https://moviesense.io/solo-leveling/quotes",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "That's right! It wasn't me who was wrong! It was the world!",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I've gotta get stronger!",
+    "author": "SUNG JINWOO",
+    "source": "SOLO LEVELING · EP 4",
+    "reference": "https://www.youtube.com/watch?v=qA_XGHbeK-s",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I have no room in my life for deities right now.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Yes! I hereby accept the terms of your contract!",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I must spill yet more blood, so the blood already spilt will not be in vain.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I was sick to death of a world that couldn't be changed.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I, Lelouch vi Britannia, command you!",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Yes... I... I destroy... the world... and create it... anew.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "I am Zero, the man who leads the Black Knights.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · S1",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "Shame and honor mean nothing to me.",
+    "author": "LELOUCH VI BRITANNIA",
+    "source": "CODE GEASS · R2",
+    "reference": "https://en.wikiquote.org/wiki/Code_Geass",
+    "evidence": "TRANSCRIPT REFERENCE — TRANSLATION MAY VARY"
+  },
+  {
+    "text": "The credit belongs to the man who is actually in the arena.",
+    "author": "THEODORE ROOSEVELT",
+    "source": "Citizenship in a Republic (1910)",
+    "reference": "https://www.archives.gov/publications/prologue/2007/fall/nixon-lib.html",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  },
+  {
+    "text": "Well done is better than well said.",
+    "author": "BENJAMIN FRANKLIN",
+    "source": "Poor Richard’s Almanack",
+    "reference": "https://en.wikiquote.org/wiki/Benjamin_Franklin",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  },
+  {
+    "text": "A man is literally what he thinks.",
+    "author": "JAMES ALLEN",
+    "source": "As a Man Thinketh (1903)",
+    "reference": "https://www.gutenberg.org/ebooks/4507",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  },
+  {
+    "text": "He who has conquered doubt and fear has conquered failure.",
+    "author": "JAMES ALLEN",
+    "source": "As a Man Thinketh (1903)",
+    "reference": "https://www.gutenberg.org/ebooks/4507",
+    "evidence": "LINKED SOURCE — VERIFY EXACT WORDING"
+  }
+]
 
 // Outlined iconography is the same on every platform, without emoji fallback.
 const ICON_PATHS = {"diamond": "<path d=\"M12 2 22 12 12 22 2 12 12 2Z\"/><path d=\"M12 5.5 18.5 12 12 18.5 5.5 12Z\" opacity=\".45\"/>", "spark": "<path d=\"M12 2 14.6 9.4 22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z\"/>", "bolt": "<path d=\"m13 2-9 12h7l-1 8 10-12h-7V2Z\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6v6l4 2\"/><path d=\"M12 1v2M12 21v2\"/>", "crossed": "<path d=\"M4 4l16 16M20 4 4 20\"/><path d=\"M6.5 3 3 6.5M17.5 3 21 6.5M3 17.5 6.5 21M21 17.5 17.5 21\"/>", "book": "<path d=\"M12 6c-2.8-1.8-6-2.2-9-1.5v14c3-.7 6.2-.3 9 1.5 2.8-1.8 6-2.2 9-1.5v-14c-3-.7-6.2-.3-9 1.5Z\"/><path d=\"M12 6v14\"/>", "weight": "<path d=\"M2 9v6M5 7v10M8 6v12M16 6v12M19 7v10M22 9v6M8 12h8\"/>", "code": "<path d=\"m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18\"/>", "brain": "<path d=\"M12 5c-3-4-8-1.5-8 2 0 1-2 2.2-2 5 0 2 1.3 4 3.5 4.4C5 20 9 22 12 19V5ZM12 5c3-4 8-1.5 8 2 0 1 2 2.2 2 5 0 2-1.3 4-3.5 4.4.5 3.6-3.5 5.6-6.5 2.6V5Z\"/><path d=\"M7 9c2-.6 3 0 3 2M17 9c-2-.6-3 0-3 2M8 15l2-1m6 0-2-1\"/>", "gear": "<path d=\"M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z\"/><circle cx=\"12\" cy=\"11.2\" r=\"3.1\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m7 12 3.1 3 6.9-7\"/>", "edit": "<path d=\"m4 16-.5 4.5L8 20l11.5-11.5-4-4L4 16Z\"/><path d=\"m13.5 6.5 4 4\"/>", "close": "<path d=\"M5 5l14 14M19 5 5 19\"/>", "arrow": "<path d=\"M3 12h17m-7-7 7 7-7 7\"/>", "rotate": "<path d=\"M20 7v5h-5M4 17v-5h5\"/><path d=\"M5.7 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.3-3\"/>", "alert": "<path d=\"M12 2 2 21h20L12 2Z\"/><path d=\"M12 8v6m0 3v1\"/>"};
@@ -435,7 +487,7 @@ function renderQuote(rotate = false) {
     $('quote-text').textContent = q.text;
     $('quote-text').dataset.echo = q.text;
     $('quote-author').textContent = `— ${q.author}`;
-    $('quote-category').textContent = q.source;
+    $('quote-category').textContent = q.author === 'SUNG JINWOO' || q.author === 'LELOUCH VI BRITANNIA' ? 'CHARACTER DIALOGUE' : 'REAL-WORLD QUOTE';
   };
   if (firstQuote || !effectsEnabled || motionReduced.matches || document.hidden) {
     clearTimeout(quoteChangeTimer);
@@ -479,7 +531,7 @@ const newId = () => `quest-${Date.now().toString(36)}-${Math.random().toString(3
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const today = () => dayKey(new Date());
 const awardsToday = () => state.log[today()] || [];
-const xpTotal = () => Object.values(state.log).flat().reduce((sum, r) => sum + (Number(r.xp) || 0), 0);
+const xpTotal = () => Object.values(state.log).flat().reduce((sum, r) => sum + (Number(r.xp) || 0), 0) + Object.values(state.bossLog || {}).flat().reduce((sum,r) => sum + (Number(r.xp) || 0), 0);
 
 function levelInfo(total) {
   let level = 1, remaining = Math.max(0, total), cost = 100;
@@ -578,8 +630,12 @@ function normalize(data) {
       progress[date] = values;
     }
   }
-  const profile = { name: String(data.profile?.name || 'PLAYER 01').trim().slice(0, 28) || 'PLAYER 01' };
-  return { quests, log, progress, profile };
+  const profile = { name: String(data.profile?.name || 'PLAYER 01').trim().slice(0, 28) || 'PLAYER 01', selectedTitle: String(data.profile?.selectedTitle || '').slice(0, 45) };
+  const bossQuests = Array.isArray(data.bossQuests) ? data.bossQuests.slice(0, 40).map(b => ({id:String(b.id||newId()).slice(0,100), title:String(b.title||'Weekly Boss').slice(0,56),detail:String(b.detail||'').slice(0,110),category:CATEGORIES[b.category]?b.category:'focus',target:normalizeTarget(b.target),step:normalizeTarget(b.step),unit:String(b.unit||'times').slice(0,16),xp:Math.max(20,Math.min(1000,Number(b.xp)||150))})) : DEFAULT_BOSSES.map(b=>({...b}));
+  const bossProgress = (data.bossProgress && typeof data.bossProgress==='object' && !Array.isArray(data.bossProgress)) ? data.bossProgress : {};
+  const bossLog = (data.bossLog && typeof data.bossLog==='object' && !Array.isArray(data.bossLog)) ? data.bossLog : {};
+  const achievements = (data.achievements && typeof data.achievements==='object' && !Array.isArray(data.achievements)) ? data.achievements : {};
+  return { quests, log, progress, profile, bossQuests, bossProgress, bossLog, achievements };
 }
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -636,6 +692,7 @@ function navigateTo(view, { quiet = false } = {}) {
   if (!VALID_VIEWS.has(view)) return;
   if (view === activeView && !quiet) return;
   activeView = view;
+  if (!quiet) playSystemSound('navigate');
   document.querySelectorAll('.app-screen').forEach(screen => {
     const current = screen.dataset.screen === view;
     screen.hidden = !current;
@@ -754,7 +811,7 @@ function render() {
   $('rank').textContent = rankFor(info.level);
   $('player-name').textContent = state.profile?.name || 'PLAYER 01';
   $('level').textContent = String(info.level).padStart(2, '0');
-  if ($('current-title')) $('current-title').textContent = hunterTitle(info.level);
+  if ($('current-title')) $('current-title').textContent = equippedTitle();
   if ($('current-class')) $('current-class').textContent = hunterClass(info.level);
   if ($('daily-pressure')) $('daily-pressure').textContent = done >= max && max > 0 ? 'ALL QUESTS CLEARED' : `${Math.max(0, max - done)} QUEST${Math.max(0, max - done) === 1 ? '' : 'S'} REMAIN`;
   if ($('system-note')) $('system-note').textContent = done >= max && max > 0 ? 'All daily objectives have been cleared. The System recognizes your discipline.' : 'Each quest completed strengthens your status window and sharpens your attributes.';
@@ -817,6 +874,7 @@ function render() {
   $('history-note').textContent = streakCount() ? `${streakCount()} DAY STREAK` : 'BEGIN YOUR STREAK';
   renderAttributes();
   renderRankProgress(info.level);
+  renderBossQuests(); renderAnalytics(); renderAchievements();
 }
 async function setQuestProgress(id, requested) {
   const quest = state.quests.find(q => q.id === id);
@@ -844,9 +902,13 @@ async function setQuestProgress(id, requested) {
     if (entries.length) state.log[key] = entries;
     else delete state.log[key];
   }
+  refreshAchievements(false);
   render();
   await save();
   if (nowComplete && !wasAwarded) {
+    playSystemSound('quest');
+    const unlockedNow = refreshAchievements(true);
+    if (unlockedNow.length) { render(); await save(); }
     showRewardEffect(quest.xp);
     const nextLevel = levelInfo(xpTotal()).level;
     queueSystemEvent({ type: 'QUEST COMPLETE', icon: '✧', title: quest.title.toUpperCase(),
@@ -954,6 +1016,7 @@ async function importData(file) {
     if (!confirm('Replace all current quests and progress with this backup?')) return;
     state = restored;
     eventQueue = [];
+    refreshAchievements(false);
     render();
     await save();
     closeAnimated($('settings-dialog'));
@@ -967,7 +1030,7 @@ async function importData(file) {
 async function resetAll() {
   if (!confirm('Reset ALL quests, levels, and history? Export a backup first.')) return;
   if (!confirm('Are you absolutely sure? This cannot be undone without a backup.')) return;
-  state = { quests: DEFAULTS.map(q => ({ ...q })), log: {}, progress: {}, profile: { name: 'PLAYER 01' } };
+  state = { quests: DEFAULTS.map(q => ({ ...q })), log: {}, progress: {}, profile: { name: 'PLAYER 01', selectedTitle: '' }, bossQuests: DEFAULT_BOSSES.map(b=>({...b})), bossProgress: {}, bossLog: {}, achievements: {} };
   eventQueue = [];
   render();
   await save();
@@ -1011,6 +1074,7 @@ function showRewardEffect(xp) {
 }
 function queueSystemEvent(event) {
   eventQueue.push(event);
+  if (event.type === 'LEVEL INCREASED' || event.type === 'RANK PROMOTION') playSystemSound('level');
   if (!eventOpen) displayNextSystemEvent();
 }
 function displayNextSystemEvent() {
@@ -1023,7 +1087,7 @@ function displayNextSystemEvent() {
   $('event-reward').textContent = data.reward;
   $('event-icon').innerHTML = systemIcon(
     data.type === 'QUEST COMPLETE' || data.type === 'ALL OBJECTIVES CLEARED' ? 'check' :
-    data.type === 'LEVEL INCREASED' || data.type === 'RANK PROMOTION' ? 'spark' : 'alert');
+    data.type === 'LEVEL INCREASED' || data.type === 'RANK PROMOTION' || data.type === 'ACHIEVEMENT UNLOCKED' ? 'spark' : data.type === 'BOSS DEFEATED' ? 'crossed' : 'alert');
   if (!$('system-event').open) $('system-event').showModal();
   interferencePulse($('system-event').querySelector('.event-panel'));
   $('event-close').focus();
@@ -1135,6 +1199,53 @@ function beginBoot() {
   }
 }
 
+
+// === v0.5.0 systems: provenance, weekly bosses, progression, analytics, immersion ===
+function openQuoteSource(){
+ const q=QUOTES[quoteIndex];
+ $('source-quote').textContent='“'+q.text+'”'; $('source-author').textContent='— '+q.author;
+ $('source-label').textContent=q.source;
+ $('source-evidence').textContent=q.evidence||'LINKED REFERENCE. Attribution and translation may vary; verify at the source.';
+ const a=$('source-link'); if(/^https:\/\//.test(q.reference||'')){a.href=q.reference;a.hidden=false;} else {a.hidden=true;}
+ $('source-dialog').showModal();
+}
+const mondayKey=(date=new Date())=>{const d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);d.setDate(d.getDate()-((d.getDay()+6)%7));return dayKey(d);};
+const bossValue=(b,week=mondayKey())=>{const p=state.bossProgress?.[week]?.[b.id];if(Number.isFinite(Number(p))&&p!==undefined&&p!==null)return Math.max(0,Math.min(b.target,Number(p)));return state.bossLog?.[week]?.some(r=>r.id===b.id)?b.target:0;};
+let questMode='daily', editingBossId=null;
+function switchQuestMode(mode){questMode=mode==='boss'?'boss':'daily';const boss=questMode==='boss';$('daily-quest-pane').hidden=boss;$('weekly-quest-pane').hidden=!boss;$('daily-mode').classList.toggle('is-selected',!boss);$('boss-mode').classList.toggle('is-selected',boss);$('daily-mode').setAttribute('aria-pressed',String(!boss));$('boss-mode').setAttribute('aria-pressed',String(boss));$('add-button').hidden=boss;renderBossQuests();playSystemSound('navigate');}
+function renderBossQuests(){const pane=$('boss-list');if(!pane)return;const week=mondayKey();const bosses=state.bossQuests||[];const done=bosses.filter(b=>bossValue(b)>=b.target).length;$('boss-progress-label').textContent=`${done} / ${bosses.length} BOSSES DEFEATED`;
+ const expiry=new Date();expiry.setHours(0,0,0,0);expiry.setDate(expiry.getDate()+((8-expiry.getDay())%7||7));$('boss-reset-text').textContent=`WEEK OF ${week} · RESETS MONDAY`;
+ pane.innerHTML=[...bosses].sort((a,b)=>Number(bossValue(a)>=a.target)-Number(bossValue(b)>=b.target)).map(b=>{const value=bossValue(b),complete=value>=b.target,percent=Math.round(100*value/b.target);return `<article class="boss-card holo-panel ${complete?'is-cleared':''}" data-boss-id="${safe(b.id)}"><div class="boss-top"><span class="boss-mark">${systemIcon('crossed')}</span><div class="boss-copy"><small>${complete?'RAID CLEARED':'WEEKLY RAID · IN PROGRESS'}</small><strong>${safe(b.title)}</strong><p>${safe(b.detail)}</p></div><span class="boss-xp">+${b.xp} XP</span></div><div class="boss-meter"><span style="width:${percent}%"></span></div><div class="boss-controls"><label><input type="number" min="0" max="${b.target}" value="${value}" data-boss-progress="${safe(b.id)}" aria-label="Progress for ${safe(b.title)}"> / ${b.target} ${safe(b.unit)}</label><div><button type="button" data-boss-action="minus" data-id="${safe(b.id)}" ${value<=0?'disabled':''} aria-label="Decrease boss progress">−</button><button type="button" data-boss-action="plus" data-id="${safe(b.id)}" ${complete?'disabled':''} aria-label="Increase boss progress">+</button><button type="button" data-boss-action="edit" data-id="${safe(b.id)}" aria-label="Edit boss">${systemIcon('edit')}</button><button type="button" data-boss-action="delete" data-id="${safe(b.id)}" aria-label="Delete boss">${systemIcon('close')}</button></div></div></article>`}).join('')||'<div class="empty">NO WEEKLY BOSSES ASSIGNED. CREATE YOUR FIRST RAID.</div>';
+}
+async function setBossProgress(id,wanted){const b=state.bossQuests.find(x=>x.id===id);if(!b||String(wanted).trim()===''||!Number.isFinite(Number(wanted)))return;const before=bossValue(b),next=Math.max(0,Math.min(b.target,Math.round(Number(wanted))));if(before===next){renderBossQuests();return;}const week=mondayKey(),oldLevel=levelInfo(xpTotal()).level,log=state.bossLog[week]||[],index=log.findIndex(x=>x.id===id),completed=next>=b.target;if(!state.bossProgress[week])state.bossProgress[week]={};state.bossProgress[week][id]=next;if(completed&&index<0){log.push({id:b.id,title:b.title,xp:b.xp,category:b.category,completedAt:today()});state.bossLog[week]=log;}else if(!completed&&index>=0){log.splice(index,1);if(log.length)state.bossLog[week]=log;else delete state.bossLog[week];}refreshAchievements(completed&&index<0);render();await save();if(completed&&index<0){playSystemSound('boss');showRewardEffect(b.xp);queueSystemEvent({type:'BOSS DEFEATED',icon:'crossed',title:b.title.toUpperCase(),message:'Weekly raid completed. You have earned a larger experience reward.',reward:`+${b.xp} XP ACQUIRED`});if(levelInfo(xpTotal()).level>oldLevel)queueSystemEvent({type:'LEVEL INCREASED',icon:'diamond',title:'LEVEL INCREASED',message:'The System recognizes your weekly victory.',reward:`LEVEL ${oldLevel} → ${levelInfo(xpTotal()).level}`});if(rankFor(oldLevel)!==rankFor(levelInfo(xpTotal()).level))queueSystemEvent({type:'RANK PROMOTION',icon:'spark',title:rankFor(levelInfo(xpTotal()).level),message:'Your rank has advanced.',reward:`${rankFor(oldLevel)} → ${rankFor(levelInfo(xpTotal()).level)}`});}else if(!completed&&index>=0){eventQueue=[];notify('RAID REOPENED — XP ADJUSTED');}}
+function openBossEditor(id=null){editingBossId=id;const b=state.bossQuests.find(x=>x.id===id);$('boss-form-title').textContent=b?'EDIT BOSS QUEST':'NEW BOSS QUEST';for(const x of ['title','detail','target','unit','step','xp','category']){const el=$('boss-'+x);el.value=b?.[x]??({target:5,unit:'sessions',step:1,xp:150,category:'focus'}[x]??'');}$('boss-dialog').showModal();}
+async function saveBoss(e){e.preventDefault();const title=$('boss-title').value.trim();if(!title)return;const props={title:title.slice(0,56),detail:$('boss-detail').value.trim().slice(0,110),target:normalizeTarget($('boss-target').value),step:normalizeTarget($('boss-step').value),unit:$('boss-unit').value.trim().slice(0,16)||'times',xp:Math.max(20,Math.min(1000,Number($('boss-xp').value)||150)),category:$('boss-category').value};if(editingBossId){const b=state.bossQuests.find(x=>x.id===editingBossId);if(b){Object.assign(b,props);const week=mondayKey(),list=state.bossLog[week]||[];const idx=list.findIndex(r=>r.id===b.id);const current=bossValue(b);if(current<b.target&&idx>=0){list.splice(idx,1);if(list.length)state.bossLog[week]=list;else delete state.bossLog[week];}}}else state.bossQuests.push({id:newId(),...props});closeAnimated($('boss-dialog'));render();await save();notify('WEEKLY RAID UPDATED');}
+async function deleteBoss(id){const b=state.bossQuests.find(x=>x.id===id);if(!b||!confirm(`Delete weekly raid “${b.title}”? Previously earned XP remains.`))return;state.bossQuests=state.bossQuests.filter(x=>x.id!==id);render();await save();}
+const ACHIEVEMENTS=[
+{id:'first',name:'FIRST AWAKENING',desc:'Complete your first daily quest.',title:'AWAKENED',ok:d=>d.clears>=1},
+{id:'ten',name:'TENFOLD',desc:'Complete 10 daily quests.',title:'TENFOLD CHALLENGER',ok:d=>d.clears>=10},
+{id:'fifty',name:'RELENTLESS',desc:'Complete 50 daily quests.',title:'RELENTLESS',ok:d=>d.clears>=50},
+{id:'hundred',name:'CENTURION',desc:'Complete 100 daily quests.',title:'CENTURION',ok:d=>d.clears>=100},
+{id:'days7',name:'SEVEN DAYS STRONG',desc:'Be active for seven separate days.',title:'SEVEN-DAY SURVIVOR',ok:d=>d.days>=7},
+{id:'days30',name:'LONG CAMPAIGN',desc:'Be active for 30 separate days.',title:'VETERAN HUNTER',ok:d=>d.days>=30},
+{id:'xp500',name:'RISING FORCE',desc:'Earn 500 total experience.',title:'RISING FORCE',ok:d=>d.xp>=500},
+{id:'xp2500',name:'ASCENSION',desc:'Earn 2,500 total experience.',title:'ASCENDANT',ok:d=>d.xp>=2500},
+{id:'streak7',name:'UNBROKEN WEEK',desc:'Achieve a seven-day streak.',title:'UNBROKEN',ok:d=>d.best>=7},
+{id:'streak30',name:'IRON RESOLVE',desc:'Achieve a thirty-day streak.',title:'IRON RESOLVE',ok:d=>d.best>=30},
+{id:'boss1',name:'BOSS SLAYER',desc:'Defeat your first weekly boss.',title:'BOSS SLAYER',ok:d=>d.raids>=1},
+{id:'boss10',name:'RAID MASTER',desc:'Defeat ten weekly bosses.',title:'RAID MASTER',ok:d=>d.raids>=10}
+];
+function activityStats(){const keys=Object.keys(state.log||{}).filter(k=>state.log[k]?.length).sort(),clears=Object.values(state.log||{}).reduce((n,entries)=>n+entries.length,0),raids=Object.values(state.bossLog||{}).reduce((n,entries)=>n+entries.length,0);let best=0,current=0,last=null;for(const key of keys){const [y,m,d]=key.split('-').map(Number),stamp=Date.UTC(y,m-1,d)/86400000;if(last!==null&&stamp-last===1)current++;else current=1;best=Math.max(best,current);last=stamp;}return {days:keys.length,clears,best,raids,xp:xpTotal()};}
+function refreshAchievements(announce=false){const d=activityStats();if(!state.achievements)state.achievements={};const newly=[];for(const a of ACHIEVEMENTS){if(!a.ok(d)&&state.achievements[a.id])delete state.achievements[a.id];else if(!state.achievements[a.id]&&a.ok(d)){state.achievements[a.id]=new Date().toISOString();newly.push(a);}}if(state.profile?.selectedTitle&&!state.achievements[state.profile.selectedTitle])state.profile.selectedTitle='';if(announce)for(const a of newly)queueSystemEvent({type:'ACHIEVEMENT UNLOCKED',icon:'spark',title:a.name,message:a.desc,reward:`NEW TITLE: ${a.title}`});return newly;}
+function equippedTitle(){const id=state.profile?.selectedTitle;const a=ACHIEVEMENTS.find(x=>x.id===id&&state.achievements?.[id]);return a?.title||hunterTitle(levelInfo(xpTotal()).level);}
+function renderAchievements(){if(!$('achievements-count'))return;const unlocked=ACHIEVEMENTS.filter(a=>state.achievements?.[a.id]);$('achievements-count').textContent=`${unlocked.length} / ${ACHIEVEMENTS.length}`;$('achievement-list').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement-item ${state.achievements?.[a.id]?'unlocked':'locked'}"><span class="achievement-emblem">${systemIcon(state.achievements?.[a.id]?'spark':'diamond')}</span><div><strong>${a.name}</strong><p>${a.desc}</p><small>${state.achievements?.[a.id]?'UNLOCKED · '+safe(a.title):'LOCKED'}</small></div></div>`).join('');const chosen=state.profile?.selectedTitle||'';$('title-select').innerHTML='<option value="">'+safe(hunterTitle(levelInfo(xpTotal()).level))+' (LEVEL TITLE)</option>'+unlocked.map(a=>`<option value="${a.id}">${a.title}</option>`).join('');$('title-select').value=state.achievements?.[chosen]?chosen:'';}
+function renderAnalytics(){const d=activityStats();$('analytics-days').textContent=d.days;$('analytics-completions').textContent=d.clears;$('analytics-best-streak').textContent=d.best;$('analytics-raids').textContent=d.raids;const series=[];for(let i=13;i>=0;i--){const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()-i);const key=dayKey(date),n=(state.log[key]||[]).reduce((s,e)=>s+Number(e.xp||0),0)+(Object.values(state.bossLog||{}).flat().filter(r=>r.completedAt===key).reduce((s,e)=>s+Number(e.xp||0),0));series.push({key,n});}const max=Math.max(1,...series.map(x=>x.n));$('analytics-bars').innerHTML=series.map(x=>`<div class="xp-day" title="${x.key}: ${x.n} XP"><div style="height:${Math.max(x.n?5:1,x.n/max*100)}%" class="xp-day-bar"></div><small>${x.key.slice(-2)}</small></div>`).join('');const categories={focus:0,fitness:0,craft:0,mind:0};for(const entry of [...Object.values(state.log||{}).flat(),...Object.values(state.bossLog||{}).flat()])if(Object.hasOwn(categories,entry.category))categories[entry.category]+=Number(entry.xp||0);const highest=Math.max(1,...Object.values(categories));$('analytics-categories').innerHTML=Object.entries(categories).map(([cat,value])=>`<div class="category-row"><span>${cat.toUpperCase()}</span><div class="category-track"><i style="width:${Math.max(0,value/highest*100)}%"></i></div><b>${value.toLocaleString()} XP</b></div>`).join('');}
+let systemAudio=null;
+function playSystemSound(type='navigate'){let enabled=false;try{enabled=localStorage.getItem('system-audio')==='on';}catch(_){return;}if(!enabled)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;systemAudio=systemAudio||new Ctx();if(systemAudio.state==='suspended')systemAudio.resume();const now=systemAudio.currentTime;const notes=type==='boss'?[300,450,620,850]:type==='level'?[440,620,880]:type==='quest'?[520,720]:[680];notes.forEach((freq,i)=>{const oscillator=systemAudio.createOscillator(),gain=systemAudio.createGain();oscillator.type='sine';oscillator.frequency.setValueAtTime(freq,now+i*.075);gain.gain.setValueAtTime(.0001,now+i*.075);gain.gain.exponentialRampToValueAtTime(type==='navigate'?.009:.028,now+i*.075+.014);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.24);oscillator.connect(gain);gain.connect(systemAudio.destination);oscillator.start(now+i*.075);oscillator.stop(now+i*.075+.26);});}catch(err){console.warn('Sound unavailable:',err);}}
+function wireImmersionSettings(){let audio=false,reminder=false;try{audio=localStorage.getItem('system-audio')==='on';reminder=localStorage.getItem('system-reminders')==='on';}catch(_){}$('sound-toggle').checked=audio;$('reminder-toggle').checked=reminder;$('sound-toggle').addEventListener('change',e=>{try{localStorage.setItem('system-audio',e.target.checked?'on':'off');}catch(_){}if(e.target.checked)playSystemSound('level');});$('reminder-toggle').addEventListener('change',e=>{try{localStorage.setItem('system-reminders',e.target.checked?'on':'off');}catch(_){}notify(e.target.checked?'IN-APP REMINDERS ON':'IN-APP REMINDERS OFF');});$('test-notification').addEventListener('click',async()=>{if(!('Notification' in window)||!('serviceWorker' in navigator)){notify('NOTIFICATIONS UNSUPPORTED HERE');return;}try{let permission=Notification.permission;if(permission==='default')permission=await Notification.requestPermission();if(permission!=='granted'){notify('NOTIFICATION PERMISSION NOT GRANTED');return;}const reg=await navigator.serviceWorker.ready;await reg.showNotification('THE SYSTEM — TEST',{body:'Notification permission works. Background scheduling still needs a push server.',icon:'./icon-192.png',tag:'system-test'});notify('TEST NOTIFICATION SENT');}catch(err){console.warn(err);notify('TEST NOTIFICATION UNAVAILABLE');}});}
+const reminderSent=new Set();
+function checkDeadlineReminder(now=new Date()){let enabled=false;try{enabled=localStorage.getItem('system-reminders')==='on';}catch(_){}if(!enabled||document.hidden)return;const left=millisUntilLocalMidnight(now),key=today();if(!(left<=3600000&&left>0))return;const incomplete=state.quests.some(q=>progressValue(q)<q.target);if(!incomplete)return;const suffix=left<=900000?'15':'60';const code=key+suffix;if(reminderSent.has(code))return;reminderSent.add(code);notify(suffix==='15'?'SYSTEM WARNING — FINAL 15 MINUTES':'SYSTEM WARNING — LESS THAN ONE HOUR REMAINS');}
+
 async function init() {
   try {
     db = await openDB();
@@ -1148,6 +1259,7 @@ async function init() {
       if (stored) state = normalize(JSON.parse(stored));
     } catch (err2) { console.warn('Could not load saved data:', err2); }
   }
+  if (refreshAchievements(false).length) await save();
   render();
   initializeHolographicEffects();
   document.querySelectorAll('.nav-tab').forEach(button => {
@@ -1155,7 +1267,9 @@ async function init() {
   });
   $('home-quest-button').addEventListener('click', () => navigateTo('quests'));
   $('next-quote').addEventListener('click', () => renderQuote(true));
-  for (const id of ['quest-dialog', 'settings-dialog']) wireDialogAnimations($(id));
+  $('quote-source').addEventListener('click', openQuoteSource);
+  $('close-source').addEventListener('click', () => closeAnimated($('source-dialog')));
+  for (const id of ['quest-dialog', 'settings-dialog','boss-dialog','achievements-dialog','source-dialog']) wireDialogAnimations($(id));
   const briefing = $('daily-briefing-toggle');
   try { briefing.checked = localStorage.getItem('system-daily-briefing') !== 'off'; } catch (_) {}
   briefing.addEventListener('change', () => {
@@ -1198,6 +1312,17 @@ async function init() {
   $('quests').addEventListener('keydown', event => {
     if (event.target.matches('input[data-progress-id]') && event.key === 'Enter') event.target.blur();
   });
+  $('daily-mode').addEventListener('click', () => switchQuestMode('daily'));
+  $('boss-mode').addEventListener('click', () => switchQuestMode('boss'));
+  $('add-boss').addEventListener('click', ()=>openBossEditor());
+  $('boss-form').addEventListener('submit',saveBoss);
+  $('cancel-boss').addEventListener('click',()=>closeAnimated($('boss-dialog')));
+  $('boss-list').addEventListener('click',e=>{ const btn=e.target.closest('button[data-boss-action]');if(!btn)return;const b=state.bossQuests.find(x=>x.id===btn.dataset.id);if(!b)return;const act=btn.dataset.bossAction;if(act==='edit')openBossEditor(b.id);else if(act==='delete')deleteBoss(b.id);else if(act==='plus'||act==='minus')setBossProgress(b.id,bossValue(b)+(act==='plus'?b.step:-b.step));});
+  $('boss-list').addEventListener('change',e=>{if(e.target.matches('input[data-boss-progress]'))setBossProgress(e.target.dataset.bossProgress,e.target.value);});
+  $('show-achievements').addEventListener('click',()=>{$('achievements-dialog').showModal();});
+  $('close-achievements').addEventListener('click',()=>closeAnimated($('achievements-dialog')));
+  $('title-select').addEventListener('change',async e=>{const choice=e.target.value;if(choice && !state.achievements[choice])return;state.profile.selectedTitle=choice;render();await save();playSystemSound('level');notify('HUNTER TITLE EQUIPPED');});
+  wireImmersionSettings();
   $('add-button').addEventListener('click', () => openQuestEditor());
   $('quest-form').addEventListener('submit', saveQuest);
   $('cancel-quest').addEventListener('click', () => closeAnimated($('quest-dialog')));
@@ -1207,7 +1332,7 @@ async function init() {
   });
   $('save-profile').addEventListener('click', async () => {
     const name = $('profile-name').value.trim().slice(0, 28) || 'PLAYER 01';
-    state.profile = { name };
+    state.profile = { ...state.profile, name };
     render();
     await save();
     notify('HUNTER IDENTITY UPDATED');
@@ -1229,6 +1354,7 @@ async function init() {
       render();
       notify('NEW DAY — QUEST PROGRESS RESET');
     } else updateDailyCountdown();
+    checkDeadlineReminder();
   }, 1000);
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline install unavailable:', err)));
