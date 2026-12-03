@@ -1,15 +1,24 @@
-# THE SYSTEM — v0.5.0 · RPG Systems Update
+# THE SYSTEM — v0.5.1 · Holographic Modules
 
-This version adds five subsystems while preserving the existing IndexedDB database and progression format:
+Distinct screen identities, precise safe-area navigation, title progression polish, and immersive projection transitions.
 
-1. Source-aware quote browser. The previous 318 AI-written/general quote entries are removed. This release starts with a **59-entry source-linked library** of source-linked dialogue and real-world quotations. Character dialogue references include community transcript links; exact wording is not independently authenticated against licensed footage. The 365-day no-repeat promise is **temporarily suspended** rather than mislabeling fabricated quotes as real. Each quote has a SOURCE button.
-2. Achievements and equipable hunter titles, computed from actual lifetime history. No free XP is granted by achievement unlocks.
-3. Weekly Boss Quests with custom targets, corrections, weekly Monday reset, and XP bonuses. Daily quests keep their existing behavior.
-4. Record analytics from historical XP, category activity, active days, completions and best streak.
-5. Opt-in synthesised sound and in-app time warnings; a **test notification permission** button. GitHub Pages cannot deliver reliable timed background alerts without an external push service.
+## Changes
 
-**Updating:** export a JSON backup first. Replace the website files at your GitHub Pages repo root; keep the existing installed PWA (do not delete). Reload while online, restart the phone if caching persists. The service-worker cache is bumped to system-quests-v5-0.
+- **Home — System Dashboard:** airy cyan holographic identity panel, XP, mission shortcut and rotating sourced quotations.
+- **Quests — Mission Console:** green-cyan segmented quest counters; amber tactical Boss Quest cards and a dedicated Daily/Weekly switch.
+- **Record — Data Archive:** violet analytical module, history panels, ranking timeline, and XP charts.
+- **Profile — Hunter Dossier:** amber/gold identity screen, title rarity badge, a rarity-coded achievement archive and equipable titles.
+- **Header and dock:** iPhone-safe top spacing, compact branding, a bottom dock covering the safe area, and 44pt-class tap targets.
+- **Animations:** glitch materialization on tab changes; phase scanning and panel reconstruction; reward-specific event colors and animated notifications.
+- **Notifications:** quest, boss, XP, level, rank, streak milestone, achievement, title unlock and title equip events are sequenced. Fixed the v0.5.0 achievement-alert sequencing bug.
+- **Title names:** cooler earned titles (IDs remain compatible with past saves). No invented free XP or resets.
 
-**Privacy:** No server, accounts, tracking or push subscription. All data stays local. Sound is off by default.
+## Install / update
 
-**Quote limitation:** Authorship and wording of anime dub/subtitles vary. Real historical quotes link to specific source or reference pages, some secondary; existing character quotations have community-transcript references and should not be represented as independently authenticated. This is a conservative first curation, not a claim of 365 independently authenticated quotes. Add only new source-backed entries after auditing provenance.
+Export a JSON backup in your installed app first, then replace the repository root files and commit. Confirm the deployed website is v0.5.1. Reopen the installed home-screen app while online; restart the phone if iOS retains a cached copy. Never delete the installed app unless you have safely exported progress.
+
+## Compatibility and limits
+
+The IndexedDB and backup schema are unchanged from v0.5.0. The offline cache is bumped to `system-quests-v5-1`.
+
+Background iPhone notifications still need an external push service; the app only supports in-app reminders and a permission test while this static GitHub Pages architecture is used. The existing 59-source-linked-quote library is unchanged and **should not be described as a fully verified set of 365 canonical quotes**. Display and animation refinements should still be evaluated on the physical iPhone 16 device.

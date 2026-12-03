@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
-  <title>THE SYSTEM — Holographic Quest Interface</title>
+  <title>THE SYSTEM — Holographic Hunter Interface</title>
   <script src="./app.js" defer></script>
 </head>
 <body class="booting">
@@ -39,13 +39,14 @@
   <header class="topbar compact-topbar">
     <div class="brand" aria-label="The System">
       <span class="brand-mark" aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></span>
-      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.05.0</span><strong>THE <em>SYSTEM</em></strong></span>
+      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.05.1</span><strong>THE <em>SYSTEM</em></strong></span>
     </div>
-    <div class="system-online"><span class="online-orb"></span><span>ONLINE</span></div>
+    <div class="system-online" aria-label="System online"><span class="online-orb"></span><span class="online-copy">LINK<span class="link-state"> ACTIVE</span></span></div>
   </header>
+  <div class="module-identity" aria-live="off"><span id="module-code">01 / COMMAND</span><span class="module-indicator" aria-hidden="true"><i></i><i></i><i></i></span><strong id="module-caption">SYSTEM DASHBOARD</strong></div>
   <div class="screens" id="screens">
-    <section class="app-screen is-current" id="screen-home" data-screen="home" aria-label="Home" tabindex="-1">
-      <div class="screen-eyebrow"><span>[ 01 / STATUS ]</span><span id="home-date">SYSTEM ACTIVE</span></div>
+    <section class="app-screen is-current module-home" id="screen-home" data-screen="home" aria-label="Home" tabindex="-1">
+      <div class="screen-eyebrow"><span>[ PLAYER SYSTEM ]</span><span id="home-date">SYSTEM ACTIVE</span></div>
       <section aria-labelledby="status-title" class="status-panel holo-panel enter" id="status">
 <div aria-hidden="true" class="panel-corners"><i></i><i></i><i></i><i></i></div>
 <div aria-hidden="true" class="panel-noise"></div>
@@ -94,13 +95,13 @@
       </section>
       <p class="screen-footnote">YOUR PROGRESS IS RECORDED ON THIS DEVICE</p>
     </section>
-    <section class="app-screen" id="screen-quests" data-screen="quests" aria-label="Quests" tabindex="-1" hidden>
-      <div class="screen-eyebrow"><span>[ 02 / MISSIONS ]</span><span>DAILY ASSIGNMENTS</span></div>
+    <section class="app-screen module-quests" id="screen-quests" data-screen="quests" aria-label="Quests" tabindex="-1" hidden>
+      <div class="screen-eyebrow"><span>[ MISSION CONTROL ]</span><span>ASSIGNMENT TERMINAL</span></div>
       <section aria-labelledby="quest-heading" class="quests-section" id="quests-section">
 
 
 
-<div class="quest-head"><div><h2 id="quest-heading">DAILY <span>QUESTS</span></h2><p>Clear your objectives. Earn experience. Ascend.</p></div><button class="holo-button" id="add-button" type="button"><span>＋</span> ADD QUEST</button></div>
+<div class="quest-head"><div><h2 id="quest-heading">ACTIVE <span>MISSIONS</span></h2><p>Clear your objectives. Claim your experience.</p></div><button class="holo-button" id="add-button" type="button"><span>＋</span> ADD QUEST</button></div>
 <div class="mission-switch" role="group" aria-label="Quest type"><button id="daily-mode" type="button" class="is-selected" aria-pressed="true">DAILY QUESTS</button><button id="boss-mode" type="button" aria-pressed="false">WEEKLY BOSSES</button></div>
 <div id="daily-quest-pane" class="quest-pane">
 <div class="quest-deadline" id="quest-deadline" data-urgency="normal" aria-label="Time left before daily quest reset">
@@ -116,10 +117,10 @@
 <div class="boss-head"><div><span class="boss-eyebrow">[ WEEKLY RAID ]</span><h3>BOSS QUESTS</h3><p id="boss-reset-text">RESETS MONDAY 00:00</p></div><button id="add-boss" type="button" class="holo-button">+ NEW BOSS</button></div><div id="boss-progress-label" class="boss-summary">0 / 2 BOSSES DEFEATED</div><div id="boss-list" class="boss-list scroll-region" role="region" tabindex="0" aria-label="Weekly boss quests"></div></div>
 </section>
     </section>
-    <section class="app-screen" id="screen-record" data-screen="record" aria-label="Record" tabindex="-1" hidden>
-      <div class="screen-eyebrow"><span>[ 03 / ARCHIVE ]</span><span>PERFORMANCE HISTORY</span></div>
-      <div class="screen-heading"><h1>YOUR <span>RECORD</span></h1><p>Consistency is the foundation of ascension.</p></div>
-      <div class="record-summary holo-panel"><span>EXPERIENCE EARNED</span><strong id="record-total-xp">0 XP</strong><span id="record-streak">0-DAY STREAK</span></div>
+    <section class="app-screen module-record" id="screen-record" data-screen="record" aria-label="Record" tabindex="-1" hidden>
+      <div class="screen-eyebrow"><span>[ DATA ARCHIVE ]</span><span>ANALYSIS MODULE</span></div>
+      <div class="screen-heading"><h1>GROWTH <span>ANALYSIS</span></h1><p>Your campaign, measured in real actions.</p></div>
+      <div class="record-summary holo-panel archive-summary"><span>EXPERIENCE EARNED</span><strong id="record-total-xp">0 XP</strong><span id="record-streak">0-DAY STREAK</span></div>
       <div class="record-scroll scroll-region" role="region" aria-label="Activity history and rank milestones" tabindex="0">
       <section aria-label="Recent activity" class="history holo-panel" id="history">
 <div aria-hidden="true" class="panel-corners"><i></i><i></i><i></i><i></i></div>
@@ -134,11 +135,11 @@
 <section class="analytics holo-panel" aria-labelledby="analytics-heading"><div class="section-prehead"><span class="kicker">[ PROGRESSION ANALYSIS ]</span><span class="serial">REAL ACTIVITY DATA</span></div><h3 id="analytics-heading">HUNTER INTELLIGENCE</h3><div class="analytics-stats"><div><small>ACTIVE DAYS</small><strong id="analytics-days">0</strong></div><div><small>QUESTS CLEARED</small><strong id="analytics-completions">0</strong></div><div><small>BEST STREAK</small><strong id="analytics-best-streak">0</strong></div><div><small>RAIDS CLEARED</small><strong id="analytics-raids">0</strong></div></div><div class="analytics-chart-label">EXPERIENCE EARNED · LAST 14 DAYS</div><div id="analytics-bars" class="analytics-bars" aria-label="Experience earned each of the past 14 days"></div><div class="analytics-chart-label">EXPERIENCE BY CATEGORY</div><div id="analytics-categories" class="analytics-categories"></div></section>
 </div>
     </section>
-    <section class="app-screen" id="screen-profile" data-screen="profile" aria-label="Profile" tabindex="-1" hidden>
-      <div class="screen-eyebrow"><span>[ 04 / HUNTER ]</span><span>PERSONAL RECORD</span></div>
-      <div class="screen-heading"><h1>HUNTER <span>PROFILE</span></h1><p>Customize your identity. Develop your abilities.</p></div>
+    <section class="app-screen module-profile" id="screen-profile" data-screen="profile" aria-label="Profile" tabindex="-1" hidden>
+      <div class="screen-eyebrow"><span>[ HUNTER DOSSIER ]</span><span>IDENTITY MODULE</span></div>
+      <div class="screen-heading"><h1>HUNTER <span>PROFILE</span></h1><p>Your identity. Your attributes. Your earned legacy.</p></div>
       <div class="profile-scroll scroll-region" role="region" aria-label="Hunter profile details" tabindex="0">
-      <div class="profile-summary holo-panel"><div class="profile-emblem"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></div><div><small>REGISTERED HUNTER</small><strong id="profile-display-name">PLAYER 01</strong><span id="profile-display-rank">E-RANK · LEVEL 01</span></div></div>
+      <div class="profile-summary holo-panel dossier-identity"><div class="profile-emblem"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></div><div><small>REGISTERED HUNTER</small><strong id="profile-display-name">PLAYER 01</strong><span id="profile-display-rank">E-RANK · LEVEL 01</span></div></div>
       <section aria-labelledby="attributes-title" class="attributes holo-panel">
 <div aria-hidden="true" class="panel-corners"><i></i><i></i><i></i><i></i></div>
 <div class="section-prehead"><span class="kicker">[ CHARACTER ANALYSIS ]</span><span class="serial">ATTRIBUTE DATA / LIVE</span></div>
@@ -152,10 +153,10 @@
 </div>
 </section>
       
-<section class="achievement-overview holo-panel" aria-label="Achievements and titles"><div class="section-prehead"><span class="kicker">[ HUNTER ACCOMPLISHMENTS ]</span><span class="serial">PROGRESS MILESTONES</span></div><div class="achievement-overview-line"><div><strong id="achievements-count">0 / 12</strong><small>ACHIEVEMENTS UNLOCKED</small></div><button id="show-achievements" type="button" class="small-holo-button">VIEW ALL →</button></div><label class="hunter-title-label" for="title-select">EQUIPPED TITLE</label><select id="title-select" class="title-select" aria-label="Select hunter title"><option value="">NOVICE CHALLENGER</option></select></section>
+<section class="achievement-overview holo-panel title-vault" aria-label="Achievements and titles"><div class="section-prehead"><span class="kicker">[ HUNTER ACCOMPLISHMENTS ]</span><span class="serial">PROGRESS MILESTONES</span></div><div class="achievement-overview-line"><div><strong id="achievements-count">0 / 12</strong><small>ACHIEVEMENTS UNLOCKED</small></div><button id="show-achievements" type="button" class="small-holo-button">VIEW ALL →</button></div><label class="hunter-title-label" for="title-select">EQUIPPED TITLE <span id="title-tier" class="title-tier">UNRANKED</span></label><select id="title-select" class="title-select" aria-label="Select hunter title"><option value="">NOVICE CHALLENGER</option></select></section>
 <div class="profile-details holo-panel"><div><small>HUNTER TITLE</small><strong id="current-title">NOVICE CHALLENGER</strong></div><div><small>CLASSIFICATION</small><strong id="current-class">QUESTBOUND HUMAN</strong></div></div>
       <button class="settings-cta" id="manage-button" type="button"><span><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z"/><circle cx="12" cy="11.2" r="3.1"/></svg></span> PROFILE, SETTINGS & BACKUPS <span>→</span></button>
-      <p class="screen-footnote">THE SYSTEM // VERSION 0.5.0</p>
+      <p class="screen-footnote">THE SYSTEM // VERSION 0.5.1</p>
       </div>
     </section>
   </div>
@@ -202,7 +203,7 @@
 <div class="form-actions"><button class="text-button" id="close-settings" type="button">CLOSE</button></div>
 </div>
 </dialog>
- <dialog aria-labelledby="event-title" class="event-dialog" id="system-event">
+ <dialog aria-labelledby="event-title" class="event-dialog" id="system-event" data-event="notice">
 <div class="event-panel">
 <div aria-hidden="true" class="event-corners"><i></i><i></i><i></i><i></i></div>
 <div class="event-head"><div class="event-mark">!</div><div class="event-heading">SYSTEM <span>NOTIFICATION</span></div></div>
@@ -215,6 +216,7 @@
 <div class="event-footer">THE SYSTEM ACKNOWLEDGES YOUR PROGRESS</div>
 </div>
 </dialog>
+ <div class="projection-flash" id="projection-flash" aria-hidden="true"><div class="projection-core"></div></div>
  <div id="xp-float" aria-hidden="true"></div>
  <div id="screen-flash" aria-hidden="true"></div>
  <div id="toast" class="toast" role="status" aria-live="polite"></div>

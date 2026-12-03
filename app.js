@@ -459,7 +459,7 @@ const QUOTES = [
 ]
 
 // Outlined iconography is the same on every platform, without emoji fallback.
-const ICON_PATHS = {"diamond": "<path d=\"M12 2 22 12 12 22 2 12 12 2Z\"/><path d=\"M12 5.5 18.5 12 12 18.5 5.5 12Z\" opacity=\".45\"/>", "spark": "<path d=\"M12 2 14.6 9.4 22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z\"/>", "bolt": "<path d=\"m13 2-9 12h7l-1 8 10-12h-7V2Z\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6v6l4 2\"/><path d=\"M12 1v2M12 21v2\"/>", "crossed": "<path d=\"M4 4l16 16M20 4 4 20\"/><path d=\"M6.5 3 3 6.5M17.5 3 21 6.5M3 17.5 6.5 21M21 17.5 17.5 21\"/>", "book": "<path d=\"M12 6c-2.8-1.8-6-2.2-9-1.5v14c3-.7 6.2-.3 9 1.5 2.8-1.8 6-2.2 9-1.5v-14c-3-.7-6.2-.3-9 1.5Z\"/><path d=\"M12 6v14\"/>", "weight": "<path d=\"M2 9v6M5 7v10M8 6v12M16 6v12M19 7v10M22 9v6M8 12h8\"/>", "code": "<path d=\"m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18\"/>", "brain": "<path d=\"M12 5c-3-4-8-1.5-8 2 0 1-2 2.2-2 5 0 2 1.3 4 3.5 4.4C5 20 9 22 12 19V5ZM12 5c3-4 8-1.5 8 2 0 1 2 2.2 2 5 0 2-1.3 4-3.5 4.4.5 3.6-3.5 5.6-6.5 2.6V5Z\"/><path d=\"M7 9c2-.6 3 0 3 2M17 9c-2-.6-3 0-3 2M8 15l2-1m6 0-2-1\"/>", "gear": "<path d=\"M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z\"/><circle cx=\"12\" cy=\"11.2\" r=\"3.1\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m7 12 3.1 3 6.9-7\"/>", "edit": "<path d=\"m4 16-.5 4.5L8 20l11.5-11.5-4-4L4 16Z\"/><path d=\"m13.5 6.5 4 4\"/>", "close": "<path d=\"M5 5l14 14M19 5 5 19\"/>", "arrow": "<path d=\"M3 12h17m-7-7 7 7-7 7\"/>", "rotate": "<path d=\"M20 7v5h-5M4 17v-5h5\"/><path d=\"M5.7 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.3-3\"/>", "alert": "<path d=\"M12 2 2 21h20L12 2Z\"/><path d=\"M12 8v6m0 3v1\"/>"};
+const ICON_PATHS = {"diamond": "<path d=\"M12 2 22 12 12 22 2 12 12 2Z\"/><path d=\"M12 5.5 18.5 12 12 18.5 5.5 12Z\" opacity=\".45\"/>", "spark": "<path d=\"M12 2 14.6 9.4 22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z\"/>", "bolt": "<path d=\"m13 2-9 12h7l-1 8 10-12h-7V2Z\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6v6l4 2\"/><path d=\"M12 1v2M12 21v2\"/>", "crossed": "<path d=\"M4 4l16 16M20 4 4 20\"/><path d=\"M6.5 3 3 6.5M17.5 3 21 6.5M3 17.5 6.5 21M21 17.5 17.5 21\"/>", "book": "<path d=\"M12 6c-2.8-1.8-6-2.2-9-1.5v14c3-.7 6.2-.3 9 1.5 2.8-1.8 6-2.2 9-1.5v-14c-3-.7-6.2-.3-9 1.5Z\"/><path d=\"M12 6v14\"/>", "weight": "<path d=\"M2 9v6M5 7v10M8 6v12M16 6v12M19 7v10M22 9v6M8 12h8\"/>", "code": "<path d=\"m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18\"/>", "brain": "<path d=\"M12 5c-3-4-8-1.5-8 2 0 1-2 2.2-2 5 0 2 1.3 4 3.5 4.4C5 20 9 22 12 19V5ZM12 5c3-4 8-1.5 8 2 0 1 2 2.2 2 5 0 2-1.3 4-3.5 4.4.5 3.6-3.5 5.6-6.5 2.6V5Z\"/><path d=\"M7 9c2-.6 3 0 3 2M17 9c-2-.6-3 0-3 2M8 15l2-1m6 0-2-1\"/>", "gear": "<path d=\"M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z\"/><circle cx=\"12\" cy=\"11.2\" r=\"3.1\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m7 12 3.1 3 6.9-7\"/>", "edit": "<path d=\"m4 16-.5 4.5L8 20l11.5-11.5-4-4L4 16Z\"/><path d=\"m13.5 6.5 4 4\"/>", "close": "<path d=\"M5 5l14 14M19 5 5 19\"/>", "arrow": "<path d=\"M3 12h17m-7-7 7 7-7 7\"/>", "rotate": "<path d=\"M20 7v5h-5M4 17v-5h5\"/><path d=\"M5.7 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.3-3\"/>", "alert": "<path d=\"M12 2 2 21h20L12 2Z\"/><path d=\"M12 8v6m0 3v1\"/>", "crown": "<path d=\"m2.5 7 4.5 5 5-8 5 8 4.5-5-1.6 12h-16L2.5 7Z\"/><path d=\"M5.5 17h13M6 20h12\"/>"};
 function systemIcon(name) {
   const paths = ICON_PATHS[name] || ICON_PATHS.diamond;
   return `<svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -552,12 +552,12 @@ function rankFor(level) {
 }
 
 function hunterTitle(level) {
-  if (level >= 45) return 'SHADOW MONARCH CANDIDATE';
-  if (level >= 30) return 'NATIONAL-RANK THREAT';
-  if (level >= 20) return 'ELITE ASCENDANT';
-  if (level >= 10) return 'FIELD DOMINATOR';
-  if (level >= 5) return 'EMERGING HUNTER';
-  return 'NOVICE CHALLENGER';
+  if (level >= 45) return 'THE ECLIPSE SOVEREIGN';
+  if (level >= 30) return 'REALITY BREAKER';
+  if (level >= 20) return 'ABYSS WALKER';
+  if (level >= 10) return 'FATE DEFIER';
+  if (level >= 5) return 'LIMITBREAKER';
+  return 'THE UNAWAKENED';
 }
 function hunterClass(level) {
   if (level >= 45) return 'MONARCH VESSEL';
@@ -688,15 +688,34 @@ function interferencePulse(element) {
     element?.classList.remove('glitch-now');
   }, 320);
 }
+const MODULE_IDENTITY = {
+  home: ['01 / COMMAND', 'SYSTEM DASHBOARD'],
+  quests: ['02 / OPERATIONS', 'MISSION CONSOLE'],
+  record: ['03 / INTELLIGENCE', 'DATA ARCHIVE'],
+  profile: ['04 / PERSONNEL', 'HUNTER DOSSIER']
+};
+let projectionTimeout = null;
 function navigateTo(view, { quiet = false } = {}) {
   if (!VALID_VIEWS.has(view)) return;
   if (view === activeView && !quiet) return;
+  const outgoing = document.querySelector('.app-screen.is-current');
+  if (!quiet && outgoing && effectsEnabled && !motionReduced.matches) {
+    outgoing.classList.add('phase-depart');
+    clearTimeout(projectionTimeout);
+    projectionTimeout = setTimeout(() => outgoing.classList.remove('phase-depart'), 360);
+  }
   activeView = view;
+  document.body.dataset.module = view;
+  $('module-code').textContent = MODULE_IDENTITY[view][0];
+  $('module-caption').textContent = MODULE_IDENTITY[view][1];
+  const moduleRail=document.querySelector('.module-identity');
+  if(!quiet && effectsEnabled && !motionReduced.matches && moduleRail) {moduleRail.classList.remove('module-switch');void moduleRail.offsetWidth;moduleRail.classList.add('module-switch');setTimeout(()=>moduleRail.classList.remove('module-switch'),460);}
   if (!quiet) playSystemSound('navigate');
   document.querySelectorAll('.app-screen').forEach(screen => {
     const current = screen.dataset.screen === view;
     screen.hidden = !current;
     screen.classList.toggle('is-current', current);
+    screen.classList.remove('phase-depart');
   });
   document.querySelectorAll('.nav-tab').forEach(button => {
     const current = button.dataset.view === view;
@@ -704,17 +723,20 @@ function navigateTo(view, { quiet = false } = {}) {
     if (current) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
-  // Keep each screen's independent list position when switching tabs.
-  // The outer app viewport is intentionally non-scrollable.
   if (!quiet) {
     const screen = document.getElementById(`screen-${view}`);
     screen.classList.remove('view-materialize');
     void screen.offsetWidth;
-    screen.classList.add('view-materialize');
-    setTimeout(() => screen.classList.remove('view-materialize'), 710);
     if (effectsEnabled && !motionReduced.matches) {
-      setTimeout(() => interferencePulse(screen.querySelector('.holo-panel')), 170);
+      screen.classList.add('view-materialize');
+      const projection = $('projection-flash');
+      projection.classList.remove('is-projecting');
+      void projection.offsetWidth;
+      projection.classList.add('is-projecting');
+      setTimeout(() => projection.classList.remove('is-projecting'), 560);
+      setTimeout(() => interferencePulse(screen.querySelector('.holo-panel') || screen), 220);
     }
+    setTimeout(() => screen.classList.remove('view-materialize'), 780);
   }
 }
 function closeAnimated(dialog) {
@@ -887,6 +909,7 @@ async function setQuestProgress(id, requested) {
   if (next === beforeValue) { render(); return; }
   const key = today();
   const previousLevel = levelInfo(xpTotal()).level;
+  const previousStreak = streakCount();
   const entries = state.log[key] || [];
   const awardIndex = entries.findIndex(r => r.id === id);
   const wasAwarded = awardIndex !== -1;
@@ -902,13 +925,12 @@ async function setQuestProgress(id, requested) {
     if (entries.length) state.log[key] = entries;
     else delete state.log[key];
   }
-  refreshAchievements(false);
+  const unlockedNow = refreshAchievements();
+  const nextStreak = streakCount();
   render();
   await save();
   if (nowComplete && !wasAwarded) {
     playSystemSound('quest');
-    const unlockedNow = refreshAchievements(true);
-    if (unlockedNow.length) { render(); await save(); }
     showRewardEffect(quest.xp);
     const nextLevel = levelInfo(xpTotal()).level;
     queueSystemEvent({ type: 'QUEST COMPLETE', icon: '✧', title: quest.title.toUpperCase(),
@@ -921,6 +943,11 @@ async function setQuestProgress(id, requested) {
       queueSystemEvent({ type: 'RANK PROMOTION', icon: '✦', title: `YOU ARE NOW ${rankFor(nextLevel)}`,
         message: 'A new rank has been granted. Keep ascending.', reward: `${rankFor(previousLevel)} → ${rankFor(nextLevel)}` });
     }
+    if (nextStreak > previousStreak && [3,7,14,30,60,100,365].includes(nextStreak)) {
+      queueSystemEvent({type:'STREAK MILESTONE',icon:'spark',title:`${nextStreak} DAYS UNBROKEN`,
+        message:'Your consistency is becoming your greatest strength.',reward:`${nextStreak}-DAY STREAK REGISTERED`});
+    }
+    announceUnlocks(unlockedNow);
     if (state.quests.length && state.quests.every(q => progressValue(q) >= q.target)) {
       queueSystemEvent({ type: 'ALL OBJECTIVES CLEARED', icon: '✴', title: 'DAILY QUESTS COMPLETE',
         message: 'Every assigned objective has been completed.', reward: 'MISSION RECORD UPDATED' });
@@ -1016,7 +1043,7 @@ async function importData(file) {
     if (!confirm('Replace all current quests and progress with this backup?')) return;
     state = restored;
     eventQueue = [];
-    refreshAchievements(false);
+    refreshAchievements();
     render();
     await save();
     closeAnimated($('settings-dialog'));
@@ -1081,13 +1108,14 @@ function displayNextSystemEvent() {
   const data = eventQueue.shift();
   if (!data) { eventOpen = false; return; }
   eventOpen = true;
+  $('system-event').dataset.event = (/TITLE/.test(data.type) ? 'title' : /ACHIEVEMENT/.test(data.type) ? 'achievement' : /BOSS/.test(data.type) ? 'boss' : /STREAK/.test(data.type) ? 'streak' : /RANK|LEVEL/.test(data.type) ? 'rank' : 'notice');
   $('event-type').textContent = data.type;
   $('event-title').textContent = data.title;
   $('event-description').textContent = data.message;
   $('event-reward').textContent = data.reward;
   $('event-icon').innerHTML = systemIcon(
     data.type === 'QUEST COMPLETE' || data.type === 'ALL OBJECTIVES CLEARED' ? 'check' :
-    data.type === 'LEVEL INCREASED' || data.type === 'RANK PROMOTION' || data.type === 'ACHIEVEMENT UNLOCKED' ? 'spark' : data.type === 'BOSS DEFEATED' ? 'crossed' : 'alert');
+    data.type === 'TITLE UNLOCKED' || data.type === 'TITLE EQUIPPED' ? 'crown' : data.type === 'LEVEL INCREASED' || data.type === 'RANK PROMOTION' || data.type === 'ACHIEVEMENT UNLOCKED' || data.type === 'STREAK MILESTONE' ? 'spark' : data.type === 'BOSS DEFEATED' ? 'crossed' : 'alert');
   if (!$('system-event').open) $('system-event').showModal();
   interferencePulse($('system-event').querySelector('.event-panel'));
   $('event-close').focus();
@@ -1217,28 +1245,63 @@ function renderBossQuests(){const pane=$('boss-list');if(!pane)return;const week
  const expiry=new Date();expiry.setHours(0,0,0,0);expiry.setDate(expiry.getDate()+((8-expiry.getDay())%7||7));$('boss-reset-text').textContent=`WEEK OF ${week} · RESETS MONDAY`;
  pane.innerHTML=[...bosses].sort((a,b)=>Number(bossValue(a)>=a.target)-Number(bossValue(b)>=b.target)).map(b=>{const value=bossValue(b),complete=value>=b.target,percent=Math.round(100*value/b.target);return `<article class="boss-card holo-panel ${complete?'is-cleared':''}" data-boss-id="${safe(b.id)}"><div class="boss-top"><span class="boss-mark">${systemIcon('crossed')}</span><div class="boss-copy"><small>${complete?'RAID CLEARED':'WEEKLY RAID · IN PROGRESS'}</small><strong>${safe(b.title)}</strong><p>${safe(b.detail)}</p></div><span class="boss-xp">+${b.xp} XP</span></div><div class="boss-meter"><span style="width:${percent}%"></span></div><div class="boss-controls"><label><input type="number" min="0" max="${b.target}" value="${value}" data-boss-progress="${safe(b.id)}" aria-label="Progress for ${safe(b.title)}"> / ${b.target} ${safe(b.unit)}</label><div><button type="button" data-boss-action="minus" data-id="${safe(b.id)}" ${value<=0?'disabled':''} aria-label="Decrease boss progress">−</button><button type="button" data-boss-action="plus" data-id="${safe(b.id)}" ${complete?'disabled':''} aria-label="Increase boss progress">+</button><button type="button" data-boss-action="edit" data-id="${safe(b.id)}" aria-label="Edit boss">${systemIcon('edit')}</button><button type="button" data-boss-action="delete" data-id="${safe(b.id)}" aria-label="Delete boss">${systemIcon('close')}</button></div></div></article>`}).join('')||'<div class="empty">NO WEEKLY BOSSES ASSIGNED. CREATE YOUR FIRST RAID.</div>';
 }
-async function setBossProgress(id,wanted){const b=state.bossQuests.find(x=>x.id===id);if(!b||String(wanted).trim()===''||!Number.isFinite(Number(wanted)))return;const before=bossValue(b),next=Math.max(0,Math.min(b.target,Math.round(Number(wanted))));if(before===next){renderBossQuests();return;}const week=mondayKey(),oldLevel=levelInfo(xpTotal()).level,log=state.bossLog[week]||[],index=log.findIndex(x=>x.id===id),completed=next>=b.target;if(!state.bossProgress[week])state.bossProgress[week]={};state.bossProgress[week][id]=next;if(completed&&index<0){log.push({id:b.id,title:b.title,xp:b.xp,category:b.category,completedAt:today()});state.bossLog[week]=log;}else if(!completed&&index>=0){log.splice(index,1);if(log.length)state.bossLog[week]=log;else delete state.bossLog[week];}refreshAchievements(completed&&index<0);render();await save();if(completed&&index<0){playSystemSound('boss');showRewardEffect(b.xp);queueSystemEvent({type:'BOSS DEFEATED',icon:'crossed',title:b.title.toUpperCase(),message:'Weekly raid completed. You have earned a larger experience reward.',reward:`+${b.xp} XP ACQUIRED`});if(levelInfo(xpTotal()).level>oldLevel)queueSystemEvent({type:'LEVEL INCREASED',icon:'diamond',title:'LEVEL INCREASED',message:'The System recognizes your weekly victory.',reward:`LEVEL ${oldLevel} → ${levelInfo(xpTotal()).level}`});if(rankFor(oldLevel)!==rankFor(levelInfo(xpTotal()).level))queueSystemEvent({type:'RANK PROMOTION',icon:'spark',title:rankFor(levelInfo(xpTotal()).level),message:'Your rank has advanced.',reward:`${rankFor(oldLevel)} → ${rankFor(levelInfo(xpTotal()).level)}`});}else if(!completed&&index>=0){eventQueue=[];notify('RAID REOPENED — XP ADJUSTED');}}
+async function setBossProgress(id,wanted){const b=state.bossQuests.find(x=>x.id===id);if(!b||String(wanted).trim()===''||!Number.isFinite(Number(wanted)))return;const before=bossValue(b),next=Math.max(0,Math.min(b.target,Math.round(Number(wanted))));if(before===next){renderBossQuests();return;}const week=mondayKey(),oldLevel=levelInfo(xpTotal()).level,log=state.bossLog[week]||[],index=log.findIndex(x=>x.id===id),completed=next>=b.target;if(!state.bossProgress[week])state.bossProgress[week]={};state.bossProgress[week][id]=next;if(completed&&index<0){log.push({id:b.id,title:b.title,xp:b.xp,category:b.category,completedAt:today()});state.bossLog[week]=log;}else if(!completed&&index>=0){log.splice(index,1);if(log.length)state.bossLog[week]=log;else delete state.bossLog[week];}const newUnlocks=refreshAchievements();render();await save();if(completed&&index<0){playSystemSound('boss');showRewardEffect(b.xp);queueSystemEvent({type:'BOSS DEFEATED',icon:'crossed',title:b.title.toUpperCase(),message:'Weekly raid completed. You have earned a larger experience reward.',reward:`+${b.xp} XP ACQUIRED`});if(levelInfo(xpTotal()).level>oldLevel)queueSystemEvent({type:'LEVEL INCREASED',icon:'diamond',title:'LEVEL INCREASED',message:'The System recognizes your weekly victory.',reward:`LEVEL ${oldLevel} → ${levelInfo(xpTotal()).level}`});if(rankFor(oldLevel)!==rankFor(levelInfo(xpTotal()).level))queueSystemEvent({type:'RANK PROMOTION',icon:'spark',title:rankFor(levelInfo(xpTotal()).level),message:'Your rank has advanced.',reward:`${rankFor(oldLevel)} → ${rankFor(levelInfo(xpTotal()).level)}`});announceUnlocks(newUnlocks);}else if(!completed&&index>=0){eventQueue=[];notify('RAID REOPENED — XP ADJUSTED');}}
 function openBossEditor(id=null){editingBossId=id;const b=state.bossQuests.find(x=>x.id===id);$('boss-form-title').textContent=b?'EDIT BOSS QUEST':'NEW BOSS QUEST';for(const x of ['title','detail','target','unit','step','xp','category']){const el=$('boss-'+x);el.value=b?.[x]??({target:5,unit:'sessions',step:1,xp:150,category:'focus'}[x]??'');}$('boss-dialog').showModal();}
 async function saveBoss(e){e.preventDefault();const title=$('boss-title').value.trim();if(!title)return;const props={title:title.slice(0,56),detail:$('boss-detail').value.trim().slice(0,110),target:normalizeTarget($('boss-target').value),step:normalizeTarget($('boss-step').value),unit:$('boss-unit').value.trim().slice(0,16)||'times',xp:Math.max(20,Math.min(1000,Number($('boss-xp').value)||150)),category:$('boss-category').value};if(editingBossId){const b=state.bossQuests.find(x=>x.id===editingBossId);if(b){Object.assign(b,props);const week=mondayKey(),list=state.bossLog[week]||[];const idx=list.findIndex(r=>r.id===b.id);const current=bossValue(b);if(current<b.target&&idx>=0){list.splice(idx,1);if(list.length)state.bossLog[week]=list;else delete state.bossLog[week];}}}else state.bossQuests.push({id:newId(),...props});closeAnimated($('boss-dialog'));render();await save();notify('WEEKLY RAID UPDATED');}
 async function deleteBoss(id){const b=state.bossQuests.find(x=>x.id===id);if(!b||!confirm(`Delete weekly raid “${b.title}”? Previously earned XP remains.`))return;state.bossQuests=state.bossQuests.filter(x=>x.id!==id);render();await save();}
 const ACHIEVEMENTS=[
-{id:'first',name:'FIRST AWAKENING',desc:'Complete your first daily quest.',title:'AWAKENED',ok:d=>d.clears>=1},
-{id:'ten',name:'TENFOLD',desc:'Complete 10 daily quests.',title:'TENFOLD CHALLENGER',ok:d=>d.clears>=10},
-{id:'fifty',name:'RELENTLESS',desc:'Complete 50 daily quests.',title:'RELENTLESS',ok:d=>d.clears>=50},
-{id:'hundred',name:'CENTURION',desc:'Complete 100 daily quests.',title:'CENTURION',ok:d=>d.clears>=100},
-{id:'days7',name:'SEVEN DAYS STRONG',desc:'Be active for seven separate days.',title:'SEVEN-DAY SURVIVOR',ok:d=>d.days>=7},
-{id:'days30',name:'LONG CAMPAIGN',desc:'Be active for 30 separate days.',title:'VETERAN HUNTER',ok:d=>d.days>=30},
-{id:'xp500',name:'RISING FORCE',desc:'Earn 500 total experience.',title:'RISING FORCE',ok:d=>d.xp>=500},
-{id:'xp2500',name:'ASCENSION',desc:'Earn 2,500 total experience.',title:'ASCENDANT',ok:d=>d.xp>=2500},
-{id:'streak7',name:'UNBROKEN WEEK',desc:'Achieve a seven-day streak.',title:'UNBROKEN',ok:d=>d.best>=7},
-{id:'streak30',name:'IRON RESOLVE',desc:'Achieve a thirty-day streak.',title:'IRON RESOLVE',ok:d=>d.best>=30},
-{id:'boss1',name:'BOSS SLAYER',desc:'Defeat your first weekly boss.',title:'BOSS SLAYER',ok:d=>d.raids>=1},
-{id:'boss10',name:'RAID MASTER',desc:'Defeat ten weekly bosses.',title:'RAID MASTER',ok:d=>d.raids>=10}
-];
+{id:'first',name:'THE FIRST SPARK',desc:'Complete your first daily quest.',title:'THE AWAKENED',rarity:'COMMON',ok:d=>d.clears>=1},
+{id:'ten',name:'TEN STEPS FORWARD',desc:'Complete 10 daily quests.',title:'PATHFINDER',rarity:'COMMON',ok:d=>d.clears>=10},
+{id:'fifty',name:'UNYIELDING WILL',desc:'Complete 50 daily quests.',title:'THE RELENTLESS',rarity:'RARE',ok:d=>d.clears>=50},
+{id:'hundred',name:'THE HUNDREDTH SEAL',desc:'Complete 100 daily quests.',title:'CENTURY BREAKER',rarity:'EPIC',ok:d=>d.clears>=100},
+{id:'days7',name:'SEVEN DAWNS',desc:'Be active for seven separate days.',title:'DAWN WALKER',rarity:'RARE',ok:d=>d.days>=7},
+{id:'days30',name:'THE LONG CAMPAIGN',desc:'Be active for 30 separate days.',title:'ETERNAL VANGUARD',rarity:'EPIC',ok:d=>d.days>=30},
+{id:'xp500',name:'RISING ENERGY',desc:'Earn 500 total experience.',title:'AETHERBOUND',rarity:'RARE',ok:d=>d.xp>=500},
+{id:'xp2500',name:'BEYOND THE VEIL',desc:'Earn 2,500 total experience.',title:'VOID ASCENDANT',rarity:'LEGENDARY',ok:d=>d.xp>=2500},
+{id:'streak7',name:'THE UNBROKEN CYCLE',desc:'Achieve a seven-day streak.',title:'OATHKEEPER',rarity:'EPIC',ok:d=>d.best>=7},
+{id:'streak30',name:'THIRTY DAYS UNBROKEN',desc:'Achieve a thirty-day streak.',title:'DISCIPLINE INCARNATE',rarity:'LEGENDARY',ok:d=>d.best>=30},
+{id:'boss1',name:'FIRST RAID VICTORY',desc:'Defeat your first weekly boss.',title:'BOSS REAPER',rarity:'RARE',ok:d=>d.raids>=1},
+{id:'boss10',name:'THE RAID CONQUEROR',desc:'Defeat ten weekly bosses.',title:'SOVEREIGN OF TRIALS',rarity:'LEGENDARY',ok:d=>d.raids>=10}
+]
 function activityStats(){const keys=Object.keys(state.log||{}).filter(k=>state.log[k]?.length).sort(),clears=Object.values(state.log||{}).reduce((n,entries)=>n+entries.length,0),raids=Object.values(state.bossLog||{}).reduce((n,entries)=>n+entries.length,0);let best=0,current=0,last=null;for(const key of keys){const [y,m,d]=key.split('-').map(Number),stamp=Date.UTC(y,m-1,d)/86400000;if(last!==null&&stamp-last===1)current++;else current=1;best=Math.max(best,current);last=stamp;}return {days:keys.length,clears,best,raids,xp:xpTotal()};}
-function refreshAchievements(announce=false){const d=activityStats();if(!state.achievements)state.achievements={};const newly=[];for(const a of ACHIEVEMENTS){if(!a.ok(d)&&state.achievements[a.id])delete state.achievements[a.id];else if(!state.achievements[a.id]&&a.ok(d)){state.achievements[a.id]=new Date().toISOString();newly.push(a);}}if(state.profile?.selectedTitle&&!state.achievements[state.profile.selectedTitle])state.profile.selectedTitle='';if(announce)for(const a of newly)queueSystemEvent({type:'ACHIEVEMENT UNLOCKED',icon:'spark',title:a.name,message:a.desc,reward:`NEW TITLE: ${a.title}`});return newly;}
+function refreshAchievements() {
+  const d=activityStats();
+  if(!state.achievements) state.achievements={};
+  const newly=[];
+  for (const a of ACHIEVEMENTS) {
+    if (!a.ok(d) && state.achievements[a.id]) delete state.achievements[a.id];
+    else if (!state.achievements[a.id] && a.ok(d)) {
+      state.achievements[a.id] = new Date().toISOString();
+      newly.push(a);
+    }
+  }
+  if(state.profile?.selectedTitle && !state.achievements[state.profile.selectedTitle]) state.profile.selectedTitle='';
+  return newly;
+}
+function announceUnlocks(unlocks) {
+  for (const a of unlocks) {
+    queueSystemEvent({type:'ACHIEVEMENT UNLOCKED',icon:'spark',title:a.name,
+      message:a.desc,reward:`ACHIEVEMENT ACQUIRED · ${a.rarity}`});
+    queueSystemEvent({type:'TITLE UNLOCKED',icon:'crown',title:a.title,
+      message:`The System has granted you a new ${a.rarity.toLowerCase()} hunter title. Equip it from your dossier.`,
+      reward:`${a.rarity} TITLE · NOW AVAILABLE`});
+  }
+}
 function equippedTitle(){const id=state.profile?.selectedTitle;const a=ACHIEVEMENTS.find(x=>x.id===id&&state.achievements?.[id]);return a?.title||hunterTitle(levelInfo(xpTotal()).level);}
-function renderAchievements(){if(!$('achievements-count'))return;const unlocked=ACHIEVEMENTS.filter(a=>state.achievements?.[a.id]);$('achievements-count').textContent=`${unlocked.length} / ${ACHIEVEMENTS.length}`;$('achievement-list').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement-item ${state.achievements?.[a.id]?'unlocked':'locked'}"><span class="achievement-emblem">${systemIcon(state.achievements?.[a.id]?'spark':'diamond')}</span><div><strong>${a.name}</strong><p>${a.desc}</p><small>${state.achievements?.[a.id]?'UNLOCKED · '+safe(a.title):'LOCKED'}</small></div></div>`).join('');const chosen=state.profile?.selectedTitle||'';$('title-select').innerHTML='<option value="">'+safe(hunterTitle(levelInfo(xpTotal()).level))+' (LEVEL TITLE)</option>'+unlocked.map(a=>`<option value="${a.id}">${a.title}</option>`).join('');$('title-select').value=state.achievements?.[chosen]?chosen:'';}
+function renderAchievements(){
+  if(!$('achievements-count'))return;
+  const unlocked=ACHIEVEMENTS.filter(a=>state.achievements?.[a.id]);
+  $('achievements-count').textContent=`${unlocked.length} / ${ACHIEVEMENTS.length}`;
+  $('achievement-list').innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement-item ${state.achievements?.[a.id]?'unlocked':'locked'}" data-rarity="${a.rarity.toLowerCase()}"><span class="achievement-emblem">${systemIcon(state.achievements?.[a.id]?'spark':'diamond')}</span><div><div class="achievement-title-line"><strong>${a.name}</strong><span class="rarity-tag">${a.rarity}</span></div><p>${a.desc}</p><small>${state.achievements?.[a.id]?'UNLOCKED · '+safe(a.title):'LOCKED'}</small></div></div>`).join('');
+  const chosen=state.profile?.selectedTitle||'';
+  $('title-select').innerHTML='<option value="">'+safe(hunterTitle(levelInfo(xpTotal()).level))+' (LEVEL TITLE)</option>'+unlocked.map(a=>`<option value="${a.id}">${a.title} · ${a.rarity}</option>`).join('');
+  $('title-select').value=state.achievements?.[chosen]?chosen:'';
+  const equipped=ACHIEVEMENTS.find(a=>a.id===chosen && state.achievements?.[a.id]);
+  $('title-tier').textContent=equipped?.rarity||'LEVEL TITLE';
+  $('title-tier').dataset.rarity=equipped?.rarity?.toLowerCase()||'level';
+  const profile=document.querySelector('.dossier-identity');
+  if(profile) profile.dataset.rarity=equipped?.rarity?.toLowerCase()||'level';
+}
 function renderAnalytics(){const d=activityStats();$('analytics-days').textContent=d.days;$('analytics-completions').textContent=d.clears;$('analytics-best-streak').textContent=d.best;$('analytics-raids').textContent=d.raids;const series=[];for(let i=13;i>=0;i--){const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()-i);const key=dayKey(date),n=(state.log[key]||[]).reduce((s,e)=>s+Number(e.xp||0),0)+(Object.values(state.bossLog||{}).flat().filter(r=>r.completedAt===key).reduce((s,e)=>s+Number(e.xp||0),0));series.push({key,n});}const max=Math.max(1,...series.map(x=>x.n));$('analytics-bars').innerHTML=series.map(x=>`<div class="xp-day" title="${x.key}: ${x.n} XP"><div style="height:${Math.max(x.n?5:1,x.n/max*100)}%" class="xp-day-bar"></div><small>${x.key.slice(-2)}</small></div>`).join('');const categories={focus:0,fitness:0,craft:0,mind:0};for(const entry of [...Object.values(state.log||{}).flat(),...Object.values(state.bossLog||{}).flat()])if(Object.hasOwn(categories,entry.category))categories[entry.category]+=Number(entry.xp||0);const highest=Math.max(1,...Object.values(categories));$('analytics-categories').innerHTML=Object.entries(categories).map(([cat,value])=>`<div class="category-row"><span>${cat.toUpperCase()}</span><div class="category-track"><i style="width:${Math.max(0,value/highest*100)}%"></i></div><b>${value.toLocaleString()} XP</b></div>`).join('');}
 let systemAudio=null;
 function playSystemSound(type='navigate'){let enabled=false;try{enabled=localStorage.getItem('system-audio')==='on';}catch(_){return;}if(!enabled)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;systemAudio=systemAudio||new Ctx();if(systemAudio.state==='suspended')systemAudio.resume();const now=systemAudio.currentTime;const notes=type==='boss'?[300,450,620,850]:type==='level'?[440,620,880]:type==='quest'?[520,720]:[680];notes.forEach((freq,i)=>{const oscillator=systemAudio.createOscillator(),gain=systemAudio.createGain();oscillator.type='sine';oscillator.frequency.setValueAtTime(freq,now+i*.075);gain.gain.setValueAtTime(.0001,now+i*.075);gain.gain.exponentialRampToValueAtTime(type==='navigate'?.009:.028,now+i*.075+.014);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.24);oscillator.connect(gain);gain.connect(systemAudio.destination);oscillator.start(now+i*.075);oscillator.stop(now+i*.075+.26);});}catch(err){console.warn('Sound unavailable:',err);}}
@@ -1259,7 +1322,7 @@ async function init() {
       if (stored) state = normalize(JSON.parse(stored));
     } catch (err2) { console.warn('Could not load saved data:', err2); }
   }
-  if (refreshAchievements(false).length) await save();
+  if (refreshAchievements().length) await save();
   render();
   initializeHolographicEffects();
   document.querySelectorAll('.nav-tab').forEach(button => {
@@ -1321,7 +1384,7 @@ async function init() {
   $('boss-list').addEventListener('change',e=>{if(e.target.matches('input[data-boss-progress]'))setBossProgress(e.target.dataset.bossProgress,e.target.value);});
   $('show-achievements').addEventListener('click',()=>{$('achievements-dialog').showModal();});
   $('close-achievements').addEventListener('click',()=>closeAnimated($('achievements-dialog')));
-  $('title-select').addEventListener('change',async e=>{const choice=e.target.value;if(choice && !state.achievements[choice])return;state.profile.selectedTitle=choice;render();await save();playSystemSound('level');notify('HUNTER TITLE EQUIPPED');});
+  $('title-select').addEventListener('change',async e=>{const choice=e.target.value;if(choice && !state.achievements[choice])return;state.profile.selectedTitle=choice;render();await save();playSystemSound('level');queueSystemEvent({type:'TITLE EQUIPPED',icon:'crown',title:equippedTitle(),message:'Your hunter designation has been updated.',reward:choice ? 'TITLE REGISTERED · HUNTER DOSSIER' : 'LEVEL TITLE RESTORED'});});
   wireImmersionSettings();
   $('add-button').addEventListener('click', () => openQuestEditor());
   $('quest-form').addEventListener('submit', saveQuest);
