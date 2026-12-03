@@ -20,11 +20,13 @@
   <canvas id="particle-field" aria-hidden="true"></canvas>
   <div class="world-grid" aria-hidden="true"></div>
   <div class="top-aura" aria-hidden="true"></div>
-  <main class="shell" id="top">
+  <div class="screen-veins" aria-hidden="true"></div>
+  <main class="shell frame-shell" id="top">
+    <div class="frame-edges" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <header class="topbar">
       <a class="brand" href="#top" aria-label="The System — go to top">
         <span class="brand-mark" aria-hidden="true"><span>◇</span></span>
-        <span class="brand-copy"><span class="micro-text">THE AWAKENED / PERSONAL UI</span><strong>THE <em>SYSTEM</em></strong></span>
+        <span class="brand-copy"><span class="micro-text">THE AWAKENED / SHADOW ARCHIVE</span><strong>THE <em>SYSTEM</em></strong></span>
       </a>
       <div class="system-online"><span class="online-orb"></span><span>SYSTEM <b>ONLINE</b></span></div>
     </header>
@@ -33,7 +35,7 @@
       <a class="hud-link active" href="#status"><span>01</span> STATUS</a>
       <a class="hud-link" href="#quests-section"><span>02</span> QUESTS</a>
       <a class="hud-link" href="#history"><span>03</span> RECORD</a>
-      <span class="hud-build">INTERFACE // V.02</span>
+      <span class="hud-build">INTERFACE // V.03</span>
     </div>
 
     <section class="status-panel holo-panel enter" id="status" aria-labelledby="status-title">
@@ -47,9 +49,9 @@
       <div class="status-primary">
         <div class="player-identity">
           <span class="field-label">[ REGISTERED HUNTER ]</span>
-          <h1 id="status-title"><span class="player-name" id="player-name">PLAYER 01</span><span class="gradient-text">STATUS WINDOW</span></h1>
+          <h1 id="status-title"><span class="player-name" id="player-name">PLAYER 01</span><span class="gradient-text">SYSTEM INTERFACE</span></h1>
           <div class="player-rank"><span class="rank-emblem">◇</span><span id="rank">E-RANK</span><span class="hunter-text">HUNTER</span></div>
-          <p class="hero-subtitle">Complete your missions. Ascend beyond your limits.</p>
+          <p class="hero-subtitle">The System has acknowledged your potential. Complete your assigned quests. Grow stronger each day.</p>
         </div>
         <div class="ascension-ring" aria-label="Your current level">
           <div class="ring-outer"></div><div class="ring-spin"></div><div class="ring-ticks"></div>
@@ -70,6 +72,30 @@
       <div class="metric holo-panel"><span class="metric-sigil">⌁</span><strong id="streak">0</strong><span>DAY STREAK</span></div>
     </section>
 
+
+    <section class="system-brief-grid" aria-label="System analysis">
+      <article class="brief-panel holo-panel enter">
+        <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="section-prehead"><span class="kicker">[ STATUS ANALYSIS ]</span><span class="serial">LIVE HUNTER DIAGNOSIS</span></div>
+        <div class="brief-grid">
+          <div class="brief-cell"><span>CURRENT TITLE</span><strong id="current-title">NOVICE CHALLENGER</strong></div>
+          <div class="brief-cell"><span>COMBAT CLASS</span><strong id="current-class">QUESTBOUND HUMAN</strong></div>
+          <div class="brief-cell"><span>DAILY PRESSURE</span><strong id="daily-pressure">5 QUESTS REMAIN</strong></div>
+          <div class="brief-cell wide"><span>MISSION NOTE</span><strong id="system-note">Each quest completed strengthens your status window and sharpens your attributes.</strong></div>
+        </div>
+      </article>
+      <article class="brief-panel holo-panel threat-panel enter">
+        <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="section-prehead"><span class="kicker">[ DAILY DIRECTIVE ]</span><span class="serial">SYSTEM MANDATE</span></div>
+        <div class="threat-title">SYSTEM <span>WARNING</span></div>
+        <p>Failure to advance will not stop time. Continue your ascent daily to preserve momentum, keep your streak alive, and unlock higher ranks.</p>
+        <ul class="directive-list">
+          <li><b>Complete quests</b> to earn experience and rise in rank.</li>
+          <li><b>Maintain streaks</b> to prove consistency.</li>
+          <li><b>Specialize your stats</b> by choosing different quest categories.</li>
+        </ul>
+      </article>
+    </section>
     <section class="attributes holo-panel" aria-labelledby="attributes-title">
       <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="section-prehead"><span class="kicker">[ CHARACTER ANALYSIS ]</span><span class="serial">ATTRIBUTE DATA / LIVE</span></div>
@@ -85,6 +111,12 @@
 
     <section class="quests-section" id="quests-section" aria-labelledby="quest-heading">
       <div class="section-prehead"><span class="kicker">[ SYSTEM ASSIGNMENT ]</span><span class="serial">RESETS EACH DAY</span></div>
+      <div class="quest-notice holo-panel enter">
+        <div class="quest-notice-head"><span>!</span><strong>SYSTEM NOTIFICATION</strong></div>
+        <p>Daily Quest has arrived. Complete your assigned objectives to strengthen your vessel and accelerate your ascension.</p>
+        <div class="quest-notice-foot">REWARD: EXPERIENCE, ATTRIBUTE GROWTH, STREAK PROGRESSION</div>
+      </div>
+      <div class="penalty-warning">⚠ <b>WARNING</b> Ignoring your daily quests halts your momentum. Return tomorrow and continue your ascent.</div>
       <div class="quest-head"><div><h2 id="quest-heading">DAILY <span>QUESTS</span></h2><p>Today's objectives have been assigned.</p></div><button id="add-button" class="holo-button" type="button"><span>＋</span> ADD QUEST</button></div>
       <div class="progress-header"><span id="quest-status">0 OF 5 COMPLETE</span><span id="quest-percent">0%</span></div>
       <div class="quest-meter"><div id="quest-meter-bar"></div></div>
@@ -104,7 +136,7 @@
       <div id="rank-steps" class="rank-steps"></div>
     </section>
 
-    <footer class="footer"><span>PERSONAL SYSTEM <b>◈</b> VERSION 0.2</span><button id="manage-button" type="button">⚙ &nbsp; PROFILE / SETTINGS</button></footer>
+    <footer class="footer"><span>PERSONAL SYSTEM <b>◈</b> VERSION 0.3</span><button id="manage-button" type="button">⚙ &nbsp; PROFILE / SETTINGS</button></footer>
   </main>
 
   <dialog id="quest-dialog" class="modal">

@@ -1,4 +1,4 @@
-# THE SYSTEM — Holographic Edition (v0.2)
+# THE SYSTEM — Holographic Edition (v0.3)
 
 Your personal daily-quest PWA, built in HTML/CSS/JavaScript. No Apple Developer subscription, App Store listing, server, tracking or external libraries required.
 

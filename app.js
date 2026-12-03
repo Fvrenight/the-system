@@ -58,6 +58,38 @@ function rankFor(level) {
   if (level >= 5) return 'D-RANK';
   return 'E-RANK';
 }
+
+function hunterTitle(level) {
+  if (level >= 45) return 'SHADOW MONARCH CANDIDATE';
+  if (level >= 30) return 'NATIONAL-RANK THREAT';
+  if (level >= 20) return 'ELITE ASCENDANT';
+  if (level >= 10) return 'FIELD DOMINATOR';
+  if (level >= 5) return 'EMERGING HUNTER';
+  return 'NOVICE CHALLENGER';
+}
+function hunterClass(level) {
+  if (level >= 45) return 'MONARCH VESSEL';
+  if (level >= 20) return 'ADVANCED HUNTER';
+  if (level >= 10) return 'TACTICAL HUNTER';
+  if (level >= 5) return 'AWAKENED HUMAN';
+  return 'QUESTBOUND HUMAN';
+}
+function maybeShowDailyQuestEvent() {
+  const key = `system-daily-event-${today()}`;
+  try {
+    if (sessionStorage.getItem(key) === 'shown') return;
+    sessionStorage.setItem(key, 'shown');
+  } catch (_) {}
+  if (!state.quests.length) return;
+  queueSystemEvent({
+    type: 'DAILY QUEST HAS ARRIVED',
+    icon: '!',
+    title: 'THE SYSTEM HAS ISSUED NEW OBJECTIVES',
+    message: 'Complete your daily quests to earn experience, increase your attributes, and continue your ascension.',
+    reward: `TODAY'S ASSIGNMENTS: ${state.quests.length} QUEST${state.quests.length === 1 ? '' : 'S'}`
+  });
+}
+
 function streakCount() {
   const d = new Date();
   if (!state.log[dayKey(d)]?.length) d.setDate(d.getDate() - 1);
@@ -148,6 +180,10 @@ function render() {
   $('rank').textContent = rankFor(info.level);
   $('player-name').textContent = state.profile?.name || 'PLAYER 01';
   $('level').textContent = String(info.level).padStart(2, '0');
+  if ($('current-title')) $('current-title').textContent = hunterTitle(info.level);
+  if ($('current-class')) $('current-class').textContent = hunterClass(info.level);
+  if ($('daily-pressure')) $('daily-pressure').textContent = done >= max && max > 0 ? 'ALL QUESTS CLEARED' : `${Math.max(0, max - done)} QUEST${Math.max(0, max - done) === 1 ? '' : 'S'} REMAIN`;
+  if ($('system-note')) $('system-note').textContent = done >= max && max > 0 ? 'All daily objectives have been cleared. The System recognizes your discipline.' : 'Each quest completed strengthens your status window and sharpens your attributes.';
   $('xp-label').textContent = `${info.progress.toLocaleString()} / ${info.needed.toLocaleString()} XP`;
   $('xp-progress').style.width = `${Math.max(0, info.progress / info.needed * 100)}%`;
   $('xp-remaining').textContent = `${(info.needed - info.progress).toLocaleString()} XP REMAINING`;
@@ -431,6 +467,7 @@ async function init() {
   }
   render();
   initializeHolographicEffects();
+  setTimeout(maybeShowDailyQuestEvent, 280);
   $('quests').addEventListener('click', event => {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
