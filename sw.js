@@ -1,5 +1,5 @@
-const CACHE = 'system-quests-v5-2';
-const ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'system-quests-v5-5-diagnostics-1';
+const ASSETS = ['./', './index.html', './style.css', './app.js', './layout-diagnostics.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

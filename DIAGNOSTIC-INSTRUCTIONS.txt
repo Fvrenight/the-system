@@ -1,0 +1,30 @@
+THE SYSTEM — v0.5.5 temporary iPhone viewport diagnostic
+
+This is not a cosmetic update. It reads viewport and element geometry locally
+so the exact reason for the raised header, raised dock, and clipped intro can
+be identified before changing layout rules again.
+
+Your quests, XP, Boss Quests, titles, and backup schema are unchanged.
+The diagnostic does not transmit data or change saved progress.
+
+1. Export a progress backup from the currently installed app.
+2. Upload all files in this directory to the existing GitHub Pages repository,
+   including the NEW layout-diagnostics.js file, then commit.
+3. Once Pages deploys, reopen the installed THE SYSTEM app (restart iPhone if
+   the previous release remains cached). Do not delete the app.
+4. Dismiss the intro and any daily briefing popups.
+5. Go to Profile > PROFILE, SETTINGS & BACKUPS.
+6. Tap DISPLAY LAYOUT DIAGNOSTICS.
+7. Take a screenshot that includes the numbers AND the bright green bottom
+   marker. Share the screenshot or tap COPY READINGS and paste the text.
+
+Interpretation:
+- A large SCREEN - WINDOW gap close to SAFE TOP, with the green marker
+  sitting above the physical bottom, points to an iOS standalone WebKit
+  viewport clipping behavior (documented in WebKit Bug #313800).
+- SCREEN - WINDOW ~ 0 but WINDOW - DOCK BOTTOM > 8 means a CSS layout issue.
+- If the window and dock align, header placement or the welcome overlay needs
+  an independent geometry fix rather than a viewport hack.
+
+Once the measurements are known, the temporary diagnostic controls can be
+removed in the next production release.

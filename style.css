@@ -1289,3 +1289,19 @@ body {
     min-width: 128px;
   }
 }
+
+/* Temporary layout diagnostic, deliberately visible and fully removable. */
+#layout-diagnostic-panel[hidden],#layout-diagnostic-edge[hidden]{display:none!important;}
+#layout-diagnostic-panel{
+ position:fixed;inset:auto 10px auto 10px;top:calc(env(safe-area-inset-top,0px) + 9px);
+ z-index:9999;max-height:70dvh;overflow:auto;overscroll-behavior:contain;
+ background:rgba(3,14,33,.97);border:1px solid #6ee5ff;border-radius:8px;
+ box-shadow:0 0 45px rgba(40,164,255,.3);padding:14px;color:#e5faff;
+ font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.layout-diagnostic-header{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;color:#95edff;letter-spacing:.4px;}
+.layout-diagnostic-header button,.layout-diagnostic-actions button{font:inherit;color:#bceeff;background:#093c62;border:1px solid #4acaff;padding:8px 10px;border-radius:4px;}
+.layout-diagnostic-hint{color:#b8d8e7;line-height:1.45;margin:9px 0;}
+#layout-diagnostic-readout{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e1fbff;margin:8px 0;background:#061529;padding:9px;border:1px solid #19465d;}
+.layout-diagnostic-actions{display:flex;flex-wrap:wrap;gap:8px;}
+#layout-diagnostic-edge{position:fixed;left:0;right:0;bottom:0;height:7px;z-index:10000;background:#41ff8a;box-shadow:0 0 14px #41ff8a;pointer-events:none;}

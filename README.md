@@ -1,3 +1,7 @@
+# THE SYSTEM — v0.5.5 (iPhone layout diagnostic)
+
+This temporary diagnostic release measures the installed iPhone viewport to isolate the persistent top-bar, bottom-bar, and boot-screen placement issue. **No saved progress schema is changed.** See `DIAGNOSTIC-INSTRUCTIONS.txt`.
+
 # THE SYSTEM — v0.5.4 · Native-Feel Refinement
 
 A focused upgrade to the existing four-tab, offline-capable iPhone PWA. It does **not** reset quests, XP, weekly Bosses, streaks, achievements, unlocked titles, or quote selections.
