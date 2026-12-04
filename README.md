@@ -1,22 +1,29 @@
-# THE SYSTEM — v0.5.9 Home Focus / Quotes / Dialog Reliability
+# THE SYSTEM — v0.5.10 | Balanced Quotes & Home Spectrum
 
-This is a focused, additive update from the user's deployed **v0.5.8** with full grouped/sub-objective support.
+This update starts from **THE SYSTEM v0.5.9**. It is intentionally limited to the user's two requested changes: a more balanced quote rotation and richer, consistent holographic typography/color **on Home only**.
 
-## Changes requested
+## Changes
 
-- Home only: existing quote card is integrated near the top of the status widget. Home's other data are compacted without removing XP, rank, level, quick-quest access, countdown, or metrics. `home-focus.css` is an additive Home-scoped style layer. The existing main stylesheets, quote glitch effects, and other screen designs are unchanged.
-- Quotes now use a Fisher–Yates shuffled deck across **all authors** (Jinwoo, Lelouch, real people) rather than walking through the source array; each quote appears once in a deck before repeating. The first quote is random and stable for the current day across reloads. **SHUFFLE** retains the original glitch and scan effect.
-- Quest and Profile/Settings dialogs close immediately rather than delaying close for the old 280 ms exit animation. All other dialog animations are unchanged, and opening animations remain.
-- Quest and Profile/Settings open with their non-text heading focused, not the text box, preventing the iPhone keyboard from popping up automatically. Tapping a field still opens the native keyboard.
+1. **Balanced quote shuffle**: The supplied library contains 47 anime-character quotes (Lelouch and Sung Jinwoo) and 12 real-world quotes. Version 0.5.9 randomized over all 59 individual records, giving anime quotes approximately 80% of positions despite correct shuffling. The new selection makes one randomized real-world quote the first quote on an upgrade/new day, then alternates source categories (character/real-world) while independently shuffling entries within each category. Quotes do not repeat until their source category exhausts a randomized cycle. The opening quote is still remembered for the day, now under `system-quote-day-v0510` so the old anime-heavy starting selection does not carry over. The existing quote glitch animation and source links remain.
+2. **Home Spectrum**: A new additive `home-spectrum.css` adds translucent violet around the transmission, seafoam mint for the rank and mission directive, and subtle amber/gold on XP/readiness. It unifies Home's typography using the available system `Avenir Next`/fallback stack and adds consistent subtle holographic text lighting. No downloaded font files, no external requests, and no changes to the other modules.
 
-## Data safety
+## Preserved unchanged
 
-Unchanged IndexedDB name, object-store key, quest IDs, progress, weekly Bosses, `subtaskProgress`, achievements, titles, and XP logic. Only an independent localStorage key is added for remembering the current day's quote selection. Do NOT delete or reinstall the installed app during an update. Export Progress JSON before updating.
+The v0.5.9 `style.css`, `native-input.css`, `subtasks.css`, `home-focus.css`, app icons, quote-source evidence CSVs, progression design, other tabs, and previous animations are byte-for-byte untouched. The original local IndexedDB (`system-quests-data`) and object store key (`player-progress`) are unchanged. The existing native keyboard and custom dropdown behavior is preserved.
 
-## Update
+The quote library still has 59 entries, not 365, and the character sources have the same translation/source limitations as previous versions. No new source attributions were added.
 
-Extract ZIP and upload the **contents** into your existing GitHub Pages repository root. Include `home-focus.css`, `subtasks.css`, `native-input.css`, `style.css`, app files and icons. Commit, check Actions, reopen installed app, confirm `V.05.9` in header. 
+## Update from iPhone or computer
 
-## Tests
+1. **Export Progress** to JSON in the installed app and save it in Files or iCloud Drive.
+2. Extract this ZIP and upload **all its root files** to your GitHub repository root. The new `home-spectrum.css` file **must be included**. Do not upload the containing folder or ZIP itself.
+3. Commit and confirm GitHub Pages Actions deploys successfully.
+4. Reopen the existing installed app; confirm the header reads **V.05.10**. Do **not** delete/reinstall the existing iPhone home-screen app, which could remove local data.
+5. If your old visuals remain, reopen after GitHub Pages updates; the build has versioned asset URLs and a new service-worker cache name.
 
-`node --check` passed; regression tests for quote fairness, UI navigation and dialogs, grouped quests, and layout are included in the validation executed for this build. Actual installed iPhone safe-area and keyboard interactions still require on-device verification.
+## Testing
+
+- `node --check app.js` passed.
+- Playwright simulated phone widths 320, 375, 393 and 402 CSS pixels passed: first real-world quote, strictly alternating group types, randomized nonrepeating within each category, no horizontal quote overflow, consistent Home font family, isolated other-tab typography, native quest creation, Settings close/focus behavior, no JavaScript page errors.
+- Previous core CSS, animations, icon images and source CSV files compared byte-for-byte against the v0.5.9 ZIP.
+- Real installed iPhone Safari/PWA layout and offline caching still require the user's on-device check.

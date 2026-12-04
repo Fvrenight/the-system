@@ -1,0 +1,127 @@
+/* THE SYSTEM v0.5.10 — HOME-only color and typography accents.
+   Deliberately leaves Quests/Record/Profile and all established effects intact.
+   No external fonts or network requests: the same available typeface is used
+   throughout Home, including the quotation and action labels. */
+#screen-home {
+  --home-mint:#9affdf;
+  --home-violet:#c9b5ff;
+  --home-gold:#ffdb95;
+  --home-ice:#9beaff;
+  font-family:"Avenir Next","Avenir","Helvetica Neue",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+#screen-home, #screen-home * {
+  font-family:"Avenir Next","Avenir","Helvetica Neue",-apple-system,BlinkMacSystemFont,sans-serif !important;
+  font-synthesis:none;
+}
+#screen-home .status-panel {
+  background:
+    radial-gradient(ellipse at 97% 4%,rgba(146,86,255,.17),transparent 48%),
+    radial-gradient(ellipse at 3% 90%,rgba(47,208,183,.12),transparent 58%),
+    linear-gradient(156deg,rgba(8,40,83,.94),rgba(4,16,40,.97) 70%) !important;
+  border-color:rgba(123,218,255,.64);
+  box-shadow:inset 0 0 38px rgba(86,171,255,.12),inset 0 0 24px rgba(143,111,255,.07),0 0 26px rgba(73,140,242,.19);
+}
+#screen-home .panel-heading .kicker {
+  color:var(--home-violet);
+  text-shadow:0 0 12px rgba(159,117,255,.65);
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+#screen-home .panel-heading .date-display {color:#c7dbff;text-shadow:0 0 8px rgba(139,185,255,.3)}
+#screen-home .panel-heading {border-bottom-color:rgba(177,155,255,.25);}
+
+/* The quote is now a purple-blue transmission with an emerald edge.
+   Preserve existing quoteOut/quoteIn/shatter classes and their animations. */
+#screen-home .home-quote-slot .quote-card {
+  border:1px solid rgba(181,148,255,.64);
+  border-left:3px solid #85ecdf;
+  background:
+    radial-gradient(ellipse at 87% 1%,rgba(160,90,238,.16),transparent 57%),
+    linear-gradient(116deg,rgba(30,41,102,.71),rgba(7,36,75,.71));
+  box-shadow:inset 0 0 28px rgba(122,86,224,.11),0 0 19px rgba(145,98,239,.18),0 0 8px rgba(55,204,218,.10);
+}
+#screen-home .home-quote-slot .quote-card-top span:first-child {
+  color:var(--home-violet);
+  font-weight:900;
+  text-shadow:0 0 11px rgba(161,112,255,.65);
+}
+#screen-home .home-quote-slot #quote-category {color:#b1e5f1;font-weight:800;}
+#screen-home .home-quote-slot .quote-line p {
+  font-weight:700;
+  letter-spacing:.2px;
+  color:#f0f4ff;
+  text-shadow:0 0 10px rgba(170,157,255,.32),0 0 4px rgba(95,214,255,.15);
+}
+#screen-home .home-quote-slot .quote-glyph {color:var(--home-violet);text-shadow:0 0 13px rgba(175,128,255,.65)}
+#screen-home .home-quote-slot #quote-author {font-weight:850;color:#a5f2e2;text-shadow:0 0 10px rgba(107,230,204,.36);}
+#screen-home .home-quote-slot #quote-source {color:#cabdff;border-color:rgba(181,154,255,.45);background:rgba(66,48,118,.27);}
+#screen-home .home-quote-slot #next-quote {
+  color:#e3d9ff;
+  border:1px solid rgba(177,148,255,.67);
+  background:linear-gradient(115deg,rgba(79,54,147,.58),rgba(18,68,114,.65));
+  box-shadow:inset 0 0 11px rgba(142,108,244,.10),0 0 12px rgba(151,116,255,.20);
+}
+#screen-home .home-quote-slot #next-quote .system-icon {color:var(--home-ice)}
+
+/* One consistent holographic type treatment across every Home widget. */
+#screen-home .field-label,
+#screen-home .metric>span:last-child,
+#screen-home .meter-heading,
+#screen-home .meter-footer,
+#screen-home .deadline-title,
+#screen-home .next-mission-copy small,
+#screen-home .quote-card-bottom button {
+  font-weight:800;
+  letter-spacing:.8px;
+  text-shadow:0 0 9px rgba(109,189,255,.20);
+}
+#screen-home .player-name {
+  font-weight:900;
+  letter-spacing:.6px;
+  color:#eaf9ff;
+  text-shadow:0 0 16px rgba(100,216,255,.38);
+}
+#screen-home .player-rank {border-color:rgba(98,236,212,.41);background:rgba(13,95,105,.15);}
+#screen-home .player-rank #rank {color:var(--home-mint);text-shadow:0 0 11px rgba(100,241,205,.49)}
+#screen-home .rank-emblem{color:#8ee7ed}
+#screen-home .field-label{color:#b3cafa}
+#screen-home .ascension-ring {filter:drop-shadow(0 0 17px rgba(185,135,255,.26));}
+#screen-home .ring-outer {border-color:rgba(180,151,255,.67);box-shadow:0 0 14px rgba(175,125,255,.21),inset 0 0 15px rgba(122,81,218,.11)}
+#screen-home .ring-spin {border-color:rgba(127,249,228,.65)}
+#screen-home .ring-inner span {color:#a2f8e5;text-shadow:0 0 9px rgba(116,235,209,.4)}
+#screen-home .ring-inner strong {color:#f4f5ff;text-shadow:0 0 16px rgba(169,128,255,.58),0 0 5px rgba(107,225,255,.4)}
+#screen-home .ring-inner small {color:var(--home-gold);text-shadow:0 0 8px rgba(255,196,104,.4)}
+#screen-home .meter-heading strong,#screen-home .xp-zone #xp-label {color:var(--home-gold);text-shadow:0 0 10px rgba(250,201,115,.37)}
+#screen-home .xp-progress {background:linear-gradient(90deg,#227de2,#69d5f5 55%,#a8ffda 80%,#ffe7a2);box-shadow:0 0 16px rgba(88,219,255,.64)}
+
+/* Compact metric cells keep their original size but gain semantic color. */
+#screen-home .metrics {
+  border-color:rgba(123,166,242,.35);
+  background:linear-gradient(105deg,rgba(16,53,80,.59),rgba(33,25,76,.43),rgba(20,56,70,.49));
+  box-shadow:inset 0 0 15px rgba(113,119,218,.08);
+}
+#screen-home .metrics .metric:nth-child(1) {box-shadow:inset 0 2px rgba(130,244,221,.72);}
+#screen-home .metrics .metric:nth-child(2) {box-shadow:inset 0 2px rgba(180,150,255,.72);}
+#screen-home .metrics .metric:nth-child(3) {box-shadow:inset 0 2px rgba(255,211,137,.72);}
+#screen-home .metrics .metric:nth-child(1) strong {color:var(--home-mint);text-shadow:0 0 11px rgba(120,242,215,.44)}
+#screen-home .metrics .metric:nth-child(2) strong {color:#d4c5ff;text-shadow:0 0 11px rgba(175,147,255,.42)}
+#screen-home .metrics .metric:nth-child(3) strong {color:var(--home-gold);text-shadow:0 0 11px rgba(255,200,109,.4)}
+#screen-home .metrics .metric>span:last-child{color:#a7c6db;}
+#screen-home .next-mission {
+  border-color:rgba(120,221,202,.55);
+  background:linear-gradient(105deg,rgba(10,69,76,.62),rgba(12,35,75,.82) 60%,rgba(53,33,83,.35));
+  box-shadow:inset 0 0 17px rgba(53,198,185,.1),0 0 14px rgba(77,225,202,.1);
+}
+#screen-home .next-mission-icon,#screen-home .next-mission-arrow {color:#a8f9dd;filter:drop-shadow(0 0 5px rgba(105,246,212,.42));}
+#screen-home .next-mission-copy small {color:#8fd0e1;}
+#screen-home .next-mission-copy strong{color:#ddfff1;text-shadow:0 0 10px rgba(142,239,210,.25)}
+#screen-home .deadline-strip {
+  border-color:rgba(247,190,112,.42);
+  background:linear-gradient(110deg,rgba(65,42,50,.51),rgba(6,36,64,.84));
+  box-shadow:inset 0 0 18px rgba(250,188,92,.065),0 0 13px rgba(245,174,83,.08);
+}
+#screen-home .deadline-title,#screen-home .deadline-sigil,#screen-home .deadline-clock {
+  color:#ffe3a7;
+  text-shadow:0 0 11px rgba(255,198,91,.39);
+}
+/* No modifications to interactions or the established quote-shatter effects. */

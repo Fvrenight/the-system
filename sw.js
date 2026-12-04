@@ -1,11 +1,11 @@
 // Atomic-ish offline bundle for the v0.5.3 clean restoration.
 // Assets are version-tagged. Never overwrite a working cache with a partially
 // deployed new release: install either succeeds with every asset or aborts.
-const CACHE='system-quests-v5-9-home-shuffle';
+const CACHE='system-quests-v5-10-spectrum-balance';
 const ASSETS=[
   './','./index.html',
-  './style.css?v=0.5.9','./native-input.css?v=0.5.9',
-  './subtasks.css?v=0.5.9','./home-focus.css?v=0.5.9','./app.js?v=0.5.9','./manifest.webmanifest',
+  './style.css?v=0.5.10','./native-input.css?v=0.5.10',
+  './subtasks.css?v=0.5.10','./home-focus.css?v=0.5.10','./home-spectrum.css?v=0.5.10','./app.js?v=0.5.10','./manifest.webmanifest',
   './icon-192.png','./icon-512.png'
 ];
 self.addEventListener('install',event=>{

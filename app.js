@@ -469,11 +469,22 @@ let quoteDay = '';
 let quoteIndex = 0;
 let quoteAnimating = false;
 let quoteChangeTimer = null;
-// One shuffled deck contains every source/author. Neither the initial quote nor
-// SHUFFLE follows the original character-first array order. The current day's
-// opening quote is stable across app reopenings, without changing IndexedDB.
-let quoteDeck = [];
-const QUOTE_DAY_KEY = 'system-quote-day-v059';
+// Balance real-life and character quotes rather than their raw counts.
+// The library has substantially more character dialogue (47) than real-life
+// quotes (12); a uniform shuffle therefore *looks* anime-only in practice.
+// Select from the two independently shuffled groups in turn. Every selection
+// within its group is random, and no quote repeats until that group cycles.
+const ANIME_AUTHORS = new Set(['SUNG JINWOO', 'LELOUCH VI BRITANNIA']);
+const quoteGroups = {
+  real: QUOTES.map((quote, i) => ANIME_AUTHORS.has(quote.author) ? -1 : i).filter(i => i >= 0),
+  anime: QUOTES.map((quote, i) => ANIME_AUTHORS.has(quote.author) ? i : -1).filter(i => i >= 0)
+};
+let quoteDecks = { real: [], anime: [] };
+let lastQuoteGroup = null;
+const QUOTE_DAY_KEY = 'system-quote-day-v0510';
+function quoteGroup(index) {
+  return ANIME_AUTHORS.has(QUOTES[index]?.author) ? 'anime' : 'real';
+}
 function randomQuoteInt(max) {
   if (max <= 1) return 0;
   try {
@@ -483,19 +494,26 @@ function randomQuoteInt(max) {
       do { crypto.getRandomValues(x); } while (x[0] >= limit);
       return x[0] % max;
     }
-  } catch (_) { /* A private/offline context may restrict crypto */ }
+  } catch (_) { /* Offline/private contexts may restrict crypto */ }
   return Math.floor(Math.random() * max);
 }
-function rebuildQuoteDeck(exclude = -1) {
-  quoteDeck = Array.from({ length: QUOTES.length }, (_, i) => i).filter(i => i !== exclude);
-  for (let i = quoteDeck.length - 1; i > 0; i--) {
+function refillQuoteDeck(group, exclude = -1) {
+  // When the deck runs out, start another randomized cycle, excluding the
+  // currently displayed quote to prevent an immediate back-to-back repeat.
+  const base = quoteGroups[group].filter(i => i !== exclude);
+  for (let i = base.length - 1; i > 0; i--) {
     const j = randomQuoteInt(i + 1);
-    [quoteDeck[i], quoteDeck[j]] = [quoteDeck[j], quoteDeck[i]];
+    [base[i], base[j]] = [base[j], base[i]];
   }
+  quoteDecks[group] = base;
 }
-function drawShuffledQuote() {
-  if (!quoteDeck.length) rebuildQuoteDeck(quoteIndex);
-  return quoteDeck.length ? quoteDeck.pop() : 0;
+function drawBalancedQuote() {
+  let group = lastQuoteGroup === 'real' ? 'anime' : 'real';
+  if (!quoteGroups[group].length) group = group === 'real' ? 'anime' : 'real';
+  if (!quoteDecks[group].length) refillQuoteDeck(group, quoteIndex);
+  const next = quoteDecks[group].pop();
+  lastQuoteGroup = group;
+  return next ?? 0;
 }
 function renderQuote(rotate = false) {
   const day = today();
@@ -508,15 +526,18 @@ function renderQuote(rotate = false) {
     const savedIndex = Number(saved?.index);
     if (saved?.day === day && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < QUOTES.length) {
       quoteIndex = savedIndex;
+      lastQuoteGroup = quoteGroup(quoteIndex);
     } else {
-      rebuildQuoteDeck();
-      quoteIndex = drawShuffledQuote();
+      // First quote after upgrade/day rollover is a randomized real-life quote.
+      lastQuoteGroup = null;
+      quoteIndex = drawBalancedQuote();
       try { localStorage.setItem(QUOTE_DAY_KEY, JSON.stringify({day, index:quoteIndex})); } catch (_) {}
     }
-    rebuildQuoteDeck(quoteIndex);
+    // The quote shown on load is excluded from its deck this cycle.
+    refillQuoteDeck(quoteGroup(quoteIndex), quoteIndex);
   } else if (rotate) {
     if (quoteAnimating) return;
-    quoteIndex = drawShuffledQuote();
+    quoteIndex = drawBalancedQuote();
   } else return; // Don't restart transitions when other screens render.
   const update = () => {
     const q = QUOTES[quoteIndex];
