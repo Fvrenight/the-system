@@ -1,11 +1,11 @@
 // Atomic-ish offline bundle for the v0.5.3 clean restoration.
 // Assets are version-tagged. Never overwrite a working cache with a partially
 // deployed new release: install either succeeds with every asset or aborts.
-const CACHE='system-quests-v5-7-clean';
+const CACHE='system-quests-v5-8-subquests';
 const ASSETS=[
   './','./index.html',
-  './style.css?v=0.5.7-clean','./native-input.css?v=0.5.7-clean',
-  './app.js?v=0.5.7-clean','./manifest.webmanifest',
+  './style.css?v=0.5.8-subquests','./native-input.css?v=0.5.8-subquests',
+  './subtasks.css?v=0.5.8-subquests','./app.js?v=0.5.8-subquests','./manifest.webmanifest',
   './icon-192.png','./icon-512.png'
 ];
 self.addEventListener('install',event=>{

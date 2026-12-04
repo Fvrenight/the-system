@@ -15,7 +15,7 @@ const DEFAULT_BOSSES = [
   {id:'boss-study',title:'Study Marathon',detail:'Accumulate six hours of focused learning',category:'focus',target:360,unit:'minutes',step:30,xp:180},
   {id:'boss-training',title:'Training Campaign',detail:'Complete four training sessions this week',category:'fitness',target:4,unit:'sessions',step:1,xp:150}
 ];
-let state = { quests: DEFAULTS.map(q => ({ ...q })), log: {}, progress: {}, profile: { name: 'PLAYER 01', selectedTitle: '' }, bossQuests: DEFAULT_BOSSES.map(b=>({...b})), bossProgress: {}, bossLog: {}, achievements: {} };
+let state = { quests: DEFAULTS.map(q => ({ ...q })), log: {}, progress: {}, profile: { name: 'PLAYER 01', selectedTitle: '' }, bossQuests: DEFAULT_BOSSES.map(b=>({...b})), bossProgress: {}, bossLog: {}, achievements: {}, subtaskProgress: {} };
 let db = null;
 let writeQueue = Promise.resolve();
 let editingId = null;
@@ -515,7 +515,16 @@ function renderQuote(rotate = false) {
 }
 
 function normalizeTarget(value, fallback = 1) { const n = Number(value); return Number.isFinite(n) && n >= 1 ? Math.max(1, Math.min(100000, Math.round(n))) : fallback; }
+function hasSubtasks(quest) { return Array.isArray(quest?.subtasks) && quest.subtasks.length > 0; }
+function subtaskValue(quest, subtask, date = today()) {
+  const n = state.subtaskProgress?.[date]?.[quest.id]?.[subtask.id];
+  return Number.isFinite(Number(n)) && n !== undefined && n !== null ? Math.max(0, Math.min(subtask.target, Math.round(Number(n)))) : 0;
+}
+function subtaskCompleteCount(quest, date = today()) {
+  return hasSubtasks(quest) ? quest.subtasks.filter(st => subtaskValue(quest, st, date) >= st.target).length : 0;
+}
 function progressValue(quest, date = today()) {
+  if (hasSubtasks(quest)) return subtaskCompleteCount(quest, date);
   const explicit = state.progress?.[date]?.[quest.id];
   if (Number.isFinite(Number(explicit)) && explicit !== undefined && explicit !== null) {
     return Math.max(0, Math.min(quest.target, Math.round(Number(explicit))));
@@ -606,8 +615,17 @@ function normalize(data) {
     xp: Math.max(5, Math.min(500, Math.round(Number(q.xp) || 25))),
     target: normalizeTarget(q.target, DEFAULTS.find(base => base.id === q.id)?.target || 1),
     unit: String(q.unit || DEFAULTS.find(base => base.id === q.id)?.unit || 'times').slice(0, 16),
-    step: normalizeTarget(q.step, DEFAULTS.find(base => base.id === q.id)?.step || 1)
+    step: normalizeTarget(q.step, DEFAULTS.find(base => base.id === q.id)?.step || 1),
+    subtasks: Array.isArray(q.subtasks) ? q.subtasks.slice(0, 12).map(st => ({
+      id: String(st.id || newId()).slice(0, 100),
+      title: String(st.title || '').trim().slice(0, 52),
+      target: normalizeTarget(st.target),
+      step: normalizeTarget(st.step),
+      unit: String(st.unit || 'times').slice(0, 16)
+    })).filter(st => st.title) : []
   }));
+  for (const q of quests) if (hasSubtasks(q)) { q.target = q.subtasks.length; q.step = 1; q.unit = 'objectives'; }
+
   const log = {};
   for (const [date, entries] of Object.entries(data.log).slice(0, 50000)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Array.isArray(entries)) continue;
@@ -635,7 +653,23 @@ function normalize(data) {
   const bossProgress = (data.bossProgress && typeof data.bossProgress==='object' && !Array.isArray(data.bossProgress)) ? data.bossProgress : {};
   const bossLog = (data.bossLog && typeof data.bossLog==='object' && !Array.isArray(data.bossLog)) ? data.bossLog : {};
   const achievements = (data.achievements && typeof data.achievements==='object' && !Array.isArray(data.achievements)) ? data.achievements : {};
-  return { quests, log, progress, profile, bossQuests, bossProgress, bossLog, achievements };
+  const subtaskProgress = {};
+  if (data.subtaskProgress && typeof data.subtaskProgress === 'object' && !Array.isArray(data.subtaskProgress)) {
+    for (const [date, daily] of Object.entries(data.subtaskProgress).slice(-400)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !daily || typeof daily !== 'object' || Array.isArray(daily)) continue;
+      const day = {};
+      for (const [qid, entries] of Object.entries(daily).slice(0, 200)) {
+        if (qid.length > 100 || !entries || typeof entries !== 'object' || Array.isArray(entries)) continue;
+        const values = {};
+        for (const [sid, val] of Object.entries(entries).slice(0, 16)) {
+          if (sid.length <= 100 && val !== null && val !== '' && Number.isFinite(Number(val))) values[sid] = Math.max(0, Math.min(100000, Math.round(Number(val))));
+        }
+        day[qid] = values;
+      }
+      subtaskProgress[date] = day;
+    }
+  }
+  return { quests, log, progress, profile, bossQuests, bossProgress, bossLog, achievements, subtaskProgress };
 }
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -674,6 +708,7 @@ function save() {
 // App shell: only one screen is visible at a time. No full-page article scrolling.
 const VALID_VIEWS = new Set(['home', 'quests', 'record', 'profile']);
 let activeView = 'home';
+const expandedSubtaskQuests = new Set();
 let interferenceTimer = null;
 function interferencePulse(element) {
   if (!effectsEnabled || motionReduced.matches || document.hidden) return;
@@ -817,6 +852,30 @@ function updateDailyCountdown(now = new Date()) {
   $('quest-deadline-status').textContent = status;
 }
 
+function renderSubtaskCard(quest, finished, fraction) {
+  const expanded = expandedSubtaskQuests.has(quest.id);
+  const count = subtaskCompleteCount(quest);
+  const items = quest.subtasks.map(st => {
+    const value = subtaskValue(quest, st), done = value >= st.target;
+    return `<div class="subtask-progress-row ${done ? 'is-cleared' : ''}">
+      <div class="subtask-progress-name"><span aria-hidden="true">${done ? '✓' : '◇'}</span><strong>${safe(st.title)}</strong></div>
+      <div class="subtask-progress-controls">
+        <input type="number" class="native-progress-input" inputmode="numeric" min="0" max="${st.target}" step="1" value="${value}" data-subtask-value="${safe(st.id)}" data-parent-id="${safe(quest.id)}" aria-label="Progress for ${safe(st.title)}">
+        <span class="subtask-goal">/ ${st.target} ${safe(st.unit)}</span>
+        <button type="button" class="subtask-counter" data-subtask-action="minus" data-parent-id="${safe(quest.id)}" data-subtask-id="${safe(st.id)}" aria-label="Reduce ${safe(st.title)}" ${value <= 0 ? 'disabled' : ''}>−</button>
+        <button type="button" class="subtask-counter subtask-plus" data-subtask-action="plus" data-parent-id="${safe(quest.id)}" data-subtask-id="${safe(st.id)}" aria-label="Add progress to ${safe(st.title)}" ${done ? 'disabled' : ''}>+</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="quest-subtasks">
+    <button type="button" class="subtask-toggle" data-action="toggle-subtasks" data-id="${safe(quest.id)}" aria-expanded="${expanded}" aria-controls="subtasks-${safe(quest.id)}">
+      <span>${finished ? 'QUEST CLEARED' : 'SUB-OBJECTIVES'} <b>${count} / ${quest.subtasks.length}</b></span>
+      <span class="subtask-chevron" aria-hidden="true">${expanded ? '▴' : '▾'}</span>
+    </button>
+    <div class="quest-mini-meter"><span style="width:${fraction}%"></span></div>
+    <div class="subtask-panel" id="subtasks-${safe(quest.id)}" ${expanded ? '' : 'hidden'}>${items}</div>
+  </div>`;
+}
 function render() {
   const date = today();
   lastDate = date;
@@ -858,6 +917,7 @@ function render() {
   // Incomplete quests first, completed quests grouped at the bottom.
   const orderedQuests = [...state.quests].sort((a, b) =>
     Number(progressValue(a) >= a.target) - Number(progressValue(b) >= b.target));
+  const questScrollPosition = $('quests').scrollTop;
   $('quests').innerHTML = orderedQuests.length ? orderedQuests.map(q => {
     const value = progressValue(q);
     const finished = value >= q.target;
@@ -872,16 +932,17 @@ function render() {
            <button class="mini-action" type="button" data-action="delete" data-id="${safe(q.id)}" aria-label="Delete ${safe(q.title)}" title="Delete quest">${systemIcon("close")}</button>
         </div></div>
       </div>
-      <div class="quest-progress-row">
+      ${hasSubtasks(q) ? renderSubtaskCard(q, finished, fraction) : `<div class="quest-progress-row">
         <div class="quest-progress-info"><label for="progress-${safe(q.id)}">${finished ? 'QUEST CLEARED' : 'OBJECTIVE PROGRESS'}</label>
           <div class="quest-progress-entry"><input id="progress-${safe(q.id)}" aria-label="Progress for ${safe(q.title)}" inputmode="numeric" type="number" min="0" max="${q.target}" step="1" data-progress-id="${safe(q.id)}" value="${value}" class="native-progress-input" inputmode="numeric"><span>/ ${q.target} ${safe(q.unit)}</span></div>
           <div class="quest-mini-meter"><span style="width:${fraction}%"></span></div>
         </div>
         <div class="quest-counter-controls"><button type="button" class="counter-button" data-action="decrement" data-id="${safe(q.id)}" aria-label="Subtract ${increment} ${safe(q.unit)} from ${safe(q.title)}" ${value <= 0 ? 'disabled' : ''}>−</button>
           <button type="button" class="counter-button counter-plus" data-action="increment" data-id="${safe(q.id)}" aria-label="Add ${increment} ${safe(q.unit)} to ${safe(q.title)}" ${finished ? 'disabled' : ''}>+</button></div>
-      </div>
+      </div>`}
     </article>`;
   }).join('') : '<div class="empty">YOUR QUEST LOG IS EMPTY. CREATE YOUR FIRST MISSION.</div>';
+  $('quests').scrollTop = questScrollPosition;
   let weekHtml = '';
   for (let i = 6; i >= 0; i--) {
     const d = new Date();
@@ -898,15 +959,15 @@ function render() {
   renderRankProgress(info.level);
   renderBossQuests(); renderAnalytics(); renderAchievements();
 }
-async function setQuestProgress(id, requested) {
+async function setQuestProgress(id, requested, options = {}) {
   const quest = state.quests.find(q => q.id === id);
   if (!quest) return;
   if (!Number.isFinite(Number(requested)) || String(requested).trim() === '') {
     render(); return;
   }
-  const beforeValue = progressValue(quest);
+  const beforeValue = options.previousProgress ?? progressValue(quest);
   const next = Math.max(0, Math.min(quest.target, Math.round(Number(requested))));
-  if (next === beforeValue) { render(); return; }
+  if (next === beforeValue) { render(); if (options.subtaskChange) await save(); return; }
   const key = today();
   const previousLevel = levelInfo(xpTotal()).level;
   const previousStreak = streakCount();
@@ -959,6 +1020,54 @@ async function setQuestProgress(id, requested) {
   }
 }
 
+async function setSubtaskProgress(questId, subtaskId, requested) {
+  const quest = state.quests.find(q => q.id === questId);
+  const subtask = quest?.subtasks?.find(st => st.id === subtaskId);
+  if (!subtask || String(requested).trim() === '' || !Number.isFinite(Number(requested))) return;
+  const next = Math.max(0, Math.min(subtask.target, Math.round(Number(requested))));
+  if (next === subtaskValue(quest, subtask)) return;
+  const previousProgress = progressValue(quest);
+  const date = today();
+  state.subtaskProgress ??= {};
+  state.subtaskProgress[date] ??= {};
+  state.subtaskProgress[date][questId] ??= {};
+  state.subtaskProgress[date][questId][subtaskId] = next;
+  await setQuestProgress(questId, progressValue(quest), {previousProgress, subtaskChange:true});
+}
+let editingSubtasks = [];
+function renderSubtaskEditor() {
+  const list = $('quest-subtask-editor');
+  list.innerHTML = editingSubtasks.map((st,i) => `<div class="subtask-editor-row" data-subtask-index="${i}">
+    <label>OBJECTIVE ${i+1}<input type="text" maxlength="52" required placeholder="e.g. Push-ups" data-subtask-field="title" value="${safe(st.title)}"></label>
+    <div class="subtask-editor-numbers"><label>GOAL<input type="number" inputmode="numeric" min="1" max="100000" required data-subtask-field="target" value="${st.target}"></label><label>PER TAP<input type="number" inputmode="numeric" min="1" max="100000" required data-subtask-field="step" value="${st.step}"></label></div>
+    <div class="subtask-editor-footer"><label>UNIT<input type="text" maxlength="16" data-subtask-field="unit" placeholder="e.g. reps" value="${safe(st.unit)}"></label><button type="button" data-remove-subtask="${i}" aria-label="Remove objective ${i+1}">REMOVE</button></div>
+  </div>`).join('');
+  const grouped = editingSubtasks.length > 0;
+  for (const id of ['quest-target','quest-unit','quest-step']) $(id).closest('label').hidden = grouped;
+  $('quest-single-goal').classList.toggle('subtask-one-column',grouped);
+  $('quest-single-step').classList.toggle('subtask-one-column',grouped);
+  $('quest-subtask-hint').textContent = grouped ? 'All objectives must be finished to earn the quest XP once.' : 'Optional: add separate objectives to make this a collapsible quest.';
+  $('quest-add-subtask').disabled = editingSubtasks.length >= 12;
+}
+function wireSubtaskEditor(){
+  $('quest-add-subtask').addEventListener('click',()=>{
+    if(editingSubtasks.length >= 12)return;
+    editingSubtasks.push({id:newId(),title:'',target:1,step:1,unit:'times'});
+    renderSubtaskEditor();
+    $('quest-subtask-editor').querySelector('.subtask-editor-row:last-child input[data-subtask-field="title"]')?.focus();
+  });
+  $('quest-subtask-editor').addEventListener('input',e=>{
+    const key=e.target.dataset.subtaskField;
+    const index=Number(e.target.closest('[data-subtask-index]')?.dataset.subtaskIndex);
+    if(key && editingSubtasks[index])editingSubtasks[index][key]=e.target.value;
+  });
+  $('quest-subtask-editor').addEventListener('click',e=>{
+    const button=e.target.closest('[data-remove-subtask]');
+    if(!button)return;
+    editingSubtasks.splice(Number(button.dataset.removeSubtask),1);
+    renderSubtaskEditor();
+  });
+}
 function openQuestEditor(id = null) {
   editingId = id;
   const q = state.quests.find(item => item.id === id);
@@ -970,6 +1079,8 @@ function openQuestEditor(id = null) {
   $('quest-target').value = q?.target || 1;
   $('quest-unit').value = q?.unit || 'times';
   $('quest-step').value = q?.step || 1;
+  editingSubtasks = hasSubtasks(q) ? q.subtasks.map(st=>({...st})) : [];
+  renderSubtaskEditor();
   $('quest-dialog').showModal();
 }
 async function saveQuest(event) {
@@ -981,7 +1092,13 @@ async function saveQuest(event) {
   const step = Number($('quest-step').value);
   const unit = $('quest-unit').value.trim().slice(0, 16) || 'times';
   if (!title || !Number.isFinite(xp) || xp < 5 || xp > 500 || !Number.isInteger(target) || target < 1 || target > 100000 || !Number.isInteger(step) || step < 1 || step > 100000) return;
-  const props = { title: title.slice(0, 56), detail: detail.slice(0, 110), category: $('quest-category').value, xp: Math.round(xp), target, unit, step };
+  const subtasks = editingSubtasks.map(st=>({
+    id: String(st.id).slice(0,100), title:String(st.title||'').trim().slice(0,52),
+    target:normalizeTarget(st.target), step:normalizeTarget(st.step), unit:String(st.unit||'times').trim().slice(0,16)||'times'
+  }));
+  if (subtasks.some(st=>!st.title)) return;
+  const grouped = subtasks.length > 0;
+  const props = { title: title.slice(0, 56), detail: detail.slice(0, 110), category: $('quest-category').value, xp: Math.round(xp), target:grouped?subtasks.length:target, unit:grouped?'objectives':unit, step:grouped?1:step, subtasks };
   if (editingId) {
     const q = state.quests.find(item => item.id === editingId);
     if (q) {
@@ -992,7 +1109,7 @@ async function saveQuest(event) {
       const key = today();
       if (!state.progress) state.progress = {};
       if (!state.progress[key]) state.progress[key] = {};
-      const newProgress = Math.min(prevProgress, q.target);
+      const newProgress = grouped ? progressValue(q) : Math.min(prevProgress, q.target);
       state.progress[key][q.id] = newProgress;
       const entries = state.log[key] || [];
       const earnedIndex = entries.findIndex(r => r.id === q.id);
@@ -1056,7 +1173,7 @@ async function importData(file) {
 async function resetAll() {
   if (!(await confirmSystem('Reset ALL quests, levels, and history? Export a backup first.', true))) return;
   if (!(await confirmSystem('Are you absolutely sure? This cannot be undone without a backup.', true))) return;
-  state = { quests: DEFAULTS.map(q => ({ ...q })), log: {}, progress: {}, profile: { name: 'PLAYER 01', selectedTitle: '' }, bossQuests: DEFAULT_BOSSES.map(b=>({...b})), bossProgress: {}, bossLog: {}, achievements: {} };
+  state = { quests: DEFAULTS.map(q => ({ ...q })), log: {}, progress: {}, profile: { name: 'PLAYER 01', selectedTitle: '' }, bossQuests: DEFAULT_BOSSES.map(b=>({...b})), bossProgress: {}, bossLog: {}, achievements: {}, subtaskProgress: {} };
   eventQueue = [];
   render();
   await save();
@@ -1436,6 +1553,7 @@ async function init() {
   render();
   configureIPhoneViewport();
   wireSystemControls();
+  wireSubtaskEditor();
   initializeHolographicEffects();
   document.querySelectorAll('.nav-tab').forEach(button => {
     button.addEventListener('click', () => navigateTo(button.dataset.view));
@@ -1478,8 +1596,24 @@ async function init() {
       const quest = state.quests.find(q => q.id === id);
       if (quest) setQuestProgress(id, progressValue(quest) + (action === 'increment' ? quest.step : -quest.step));
     }
+    if (action === 'toggle-subtasks') {
+      if(expandedSubtaskQuests.has(id))expandedSubtaskQuests.delete(id);
+      else expandedSubtaskQuests.add(id);
+      render();
+    }
     if (action === 'edit') openQuestEditor(id);
     if (action === 'delete') deleteQuest(id);
+  });
+  $('quests').addEventListener('click', e => {
+    const button = e.target.closest('[data-subtask-action]');
+    if (!button) return;
+    const q = state.quests.find(q=>q.id===button.dataset.parentId);
+    const st = q?.subtasks?.find(st=>st.id===button.dataset.subtaskId);
+    if(st)setSubtaskProgress(q.id,st.id,subtaskValue(q,st)+(button.dataset.subtaskAction==='plus'?st.step:-st.step));
+  });
+  $('quests').addEventListener('change', e=>{
+    const input=e.target.closest('input[data-subtask-value]');
+    if(input)setSubtaskProgress(input.dataset.parentId,input.dataset.subtaskValue,input.value);
   });
   $('quests').addEventListener('change', event => {
     if (event.target.matches('input[data-progress-id]')) setQuestProgress(event.target.dataset.progressId, event.target.value);

@@ -12,10 +12,11 @@
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=0.5.7-clean">
-  <link rel="stylesheet" href="./native-input.css?v=0.5.7-clean">
+  <link rel="stylesheet" href="./style.css?v=0.5.8-subquests">
+  <link rel="stylesheet" href="./native-input.css?v=0.5.8-subquests">
+  <link rel="stylesheet" href="./subtasks.css?v=0.5.8-subquests">
   <title>THE SYSTEM — Holographic Hunter Interface</title>
-  <script src="./app.js?v=0.5.7-clean" defer></script>
+  <script src="./app.js?v=0.5.8-subquests" defer></script>
 </head>
 <body class="booting">
  <canvas id="particle-field" aria-hidden="true"></canvas>
@@ -40,7 +41,7 @@
   <header class="topbar compact-topbar">
     <div class="brand" aria-label="The System">
       <span class="brand-mark" aria-hidden="true"><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12 12 2Z"/><path d="M12 5.5 18.5 12 12 18.5 5.5 12Z" opacity=".45"/></svg></span>
-      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.05.7</span><strong>THE <em>SYSTEM</em></strong></span>
+      <span class="brand-copy"><span class="micro-text">PERSONAL INTERFACE / V.05.8</span><strong>THE <em>SYSTEM</em></strong></span>
     </div>
     <div class="system-online" aria-label="System online"><span class="online-orb"></span><span class="online-copy">LINK<span class="link-state"> ACTIVE</span></span></div>
   </header>
@@ -157,7 +158,7 @@
 <section class="achievement-overview holo-panel title-vault" aria-label="Achievements and titles"><div class="section-prehead"><span class="kicker">[ HUNTER ACCOMPLISHMENTS ]</span><span class="serial">PROGRESS MILESTONES</span></div><div class="achievement-overview-line"><div><strong id="achievements-count">0 / 12</strong><small>ACHIEVEMENTS UNLOCKED</small></div><button id="show-achievements" type="button" class="small-holo-button">VIEW ALL →</button></div><label class="hunter-title-label" for="title-select">EQUIPPED TITLE <span id="title-tier" class="title-tier">UNRANKED</span></label><select id="title-select" class="title-select" aria-label="Select hunter title"><option value="">NOVICE CHALLENGER</option></select></section>
 <div class="profile-details holo-panel"><div><small>HUNTER TITLE</small><strong id="current-title">NOVICE CHALLENGER</strong></div><div><small>CLASSIFICATION</small><strong id="current-class">QUESTBOUND HUMAN</strong></div></div>
       <button class="settings-cta" id="manage-button" type="button"><span><svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.1 2h3.8l.6 2.5 2.3 1.2 2.4-.9 2 3.3-1.9 1.8v2.6l1.9 1.8-2 3.3-2.4-.9-2.3 1.2-.6 2.5h-3.8l-.6-2.5-2.3-1.2-2.4.9-2-3.3 1.9-1.8V9.9L2.8 8.1l2-3.3 2.4.9 2.3-1.2.6-2.5Z"/><circle cx="12" cy="11.2" r="3.1"/></svg></span> PROFILE, SETTINGS & BACKUPS <span>→</span></button>
-      <p class="screen-footnote">THE SYSTEM // VERSION 0.5.7</p>
+      <p class="screen-footnote">THE SYSTEM // VERSION 0.5.8</p>
       </div>
     </section>
   </div>
@@ -175,8 +176,13 @@
 <h2 id="dialog-title">CREATE A QUEST</h2>
 <label>QUEST NAME<input id="quest-title" maxlength="56" placeholder="e.g. Study for 60 minutes" required=""/ autocapitalize="sentences" spellcheck="true"></label>
 <label>DESCRIPTION<input id="quest-detail" maxlength="110" placeholder="e.g. Focused accounting study session"/ autocapitalize="sentences" spellcheck="true"></label>
-<div class="form-grid"><label>GOAL VALUE<input id="quest-target" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1" required inputmode="numeric"></label><label>UNIT<input id="quest-unit" type="text" maxlength="16" placeholder="e.g. minutes, reps, sessions" value="times" autocapitalize="sentences" spellcheck="true"></label></div>
-<div class="form-grid"><label>INCREMENT PER TAP<input id="quest-step" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1" required inputmode="numeric"></label><label>XP REWARD<input id="quest-xp" max="500" min="5" required="" type="number" value="25"/ inputmode="numeric"></label></div>
+<div class="form-grid" id="quest-single-goal"><label>GOAL VALUE<input id="quest-target" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1" required inputmode="numeric"></label><label>UNIT<input id="quest-unit" type="text" maxlength="16" placeholder="e.g. minutes, reps, sessions" value="times" autocapitalize="sentences" spellcheck="true"></label></div>
+<div class="form-grid" id="quest-single-step"><label>INCREMENT PER TAP<input id="quest-step" type="number" inputmode="numeric" min="1" max="100000" step="1" value="1" required inputmode="numeric"></label><label>XP REWARD<input id="quest-xp" max="500" min="5" required="" type="number" value="25"/ inputmode="numeric"></label></div>
+<section class="subtask-editor" aria-label="Optional sub-objectives">
+  <div class="subtask-editor-heading"><strong>SUB-OBJECTIVES</strong><button id="quest-add-subtask" type="button">＋ ADD</button></div>
+  <p id="quest-subtask-hint">Optional: add separate objectives to make this a collapsible quest.</p>
+  <div id="quest-subtask-editor"></div>
+</section>
 <label>CATEGORY<select id="quest-category"><option value="focus">FOCUS</option><option value="fitness">FITNESS</option><option value="craft">CREATION</option><option value="mind">MIND</option></select></label>
 <div class="form-actions"><button class="text-button" id="cancel-quest" type="button">CANCEL</button><button class="primary-button" type="submit">SAVE QUEST</button></div>
 </form>

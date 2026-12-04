@@ -1,0 +1,50 @@
+/* THE SYSTEM 0.5.8 — additions only. No changes to pre-existing UI/effects. */
+.quest-subtasks{padding:0 14px 12px;min-width:0;}
+.subtask-toggle{width:100%;min-height:40px;padding:7px 2px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border:0;color:#a9d8f6;font-size:10px;letter-spacing:1.1px;font-weight:850;text-align:left;touch-action:manipulation;}
+.subtask-toggle b{font-size:12px;color:#8ceaff;margin-left:6px;}
+.subtask-chevron{font-size:18px;color:#75d9ff;line-height:1;}
+.quest-subtasks .quest-mini-meter{margin:0 0 5px;}
+.subtask-panel{padding:6px 0 0;display:grid;gap:8px;min-width:0;}
+.subtask-panel[hidden]{display:none!important;}
+.subtask-progress-row{padding:11px 9px;background:rgba(8,32,63,.56);border:1px solid rgba(82,176,246,.23);min-width:0;}
+.subtask-progress-row.is-cleared{opacity:.74;border-color:rgba(103,186,223,.27);}
+.subtask-progress-name{display:flex;gap:9px;align-items:center;color:#a5edff;font-size:12px;min-width:0;}
+.subtask-progress-name strong{color:#e9faff;min-width:0;overflow-wrap:anywhere;font-weight:800;}
+.subtask-progress-controls{margin-top:8px;display:flex;align-items:center;gap:6px;min-width:0;}
+.subtask-progress-controls input{width:58px;min-width:45px;max-width:64px;min-height:39px;margin:0;padding:7px 4px;font-size:16px!important;flex:0 1 58px;}
+.subtask-goal{min-width:0;flex:1;color:#90b3d1;font-size:11px;overflow-wrap:anywhere;}
+.subtask-counter{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border:1px solid rgba(60,151,224,.45);background:rgba(13,54,92,.65);color:#9cdfff;font-size:21px;font-weight:700;touch-action:manipulation;}
+.subtask-counter:disabled{opacity:.32;}
+.subtask-plus{border-color:rgba(91,213,255,.65);background:rgba(15,81,138,.67);box-shadow:inset 0 0 13px rgba(52,174,255,.13);}
+.subtask-editor{margin:16px 0;padding:12px;border:1px solid rgba(82,169,227,.35);background:rgba(4,23,46,.62);}
+.subtask-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#a5eaff;letter-spacing:1.1px;font-size:10px;font-weight:850;}
+.subtask-editor-heading button{border:1px solid rgba(80,182,244,.56);background:rgba(11,53,88,.67);color:#b4eeff;padding:8px 10px;font-size:11px;font-weight:800;}
+.subtask-editor-heading button:disabled{opacity:.4;}
+.subtask-editor>p{font-size:11px;color:#89b0cb;line-height:1.45;margin:10px 0 0;}
+.subtask-editor-row{padding:10px 9px 12px;margin-top:10px;border:1px solid rgba(73,154,206,.27);background:rgba(3,18,41,.65);min-width:0;}
+.subtask-editor-row label{margin:5px 0 9px;font-size:9px;}
+.subtask-editor-row input{font-size:16px!important;min-width:0;}
+.subtask-editor-numbers{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.subtask-editor-footer{display:flex;align-items:flex-end;gap:9px;}
+.subtask-editor-footer label{flex:1;min-width:0;margin:0;}
+.subtask-editor-footer button{border:1px solid rgba(145,95,115,.51);background:rgba(71,26,53,.4);color:#f0aabd;padding:12px 8px;font-size:10px;flex:0 0 auto;}
+#quest-dialog label[hidden]{display:none!important;}
+#quest-dialog .form-grid.subtask-one-column{grid-template-columns:minmax(0,1fr);}
+@media(max-width:360px){.quest-subtasks{padding:0 8px 10px}.subtask-goal{font-size:10px}.subtask-counter{width:34px;height:36px;flex-basis:34px}}
+/* The requested animation additions are decorative only; no dialog/button transforms. */
+#quest-dialog .modal-card,#settings-dialog .modal-card{position:relative;isolation:isolate;}
+#quest-dialog[open]:not(.is-closing) .modal-card::after,
+#settings-dialog[open]:not(.is-closing) .modal-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+  background:repeating-linear-gradient(180deg,transparent 0 6px,rgba(107,223,255,.19) 7px,transparent 9px),linear-gradient(180deg,rgba(147,241,255,.26),transparent 46%);
+  mix-blend-mode:screen;animation:editorEntryScan .52s steps(6,end) both;
+}
+@keyframes editorEntryScan{
+  0%{opacity:.92;clip-path:inset(0 0 95% 0)}
+  19%{opacity:.48;clip-path:inset(0 0 68% 0)}
+  36%{opacity:.95;clip-path:inset(32% 0 47% 0)}
+  58%{opacity:.38;clip-path:inset(69% 0 19% 0)}
+  78%{opacity:.72;clip-path:inset(87% 0 4% 0)}
+  100%{opacity:0;clip-path:inset(100% 0 0 0)}
+}
+@media(prefers-reduced-motion:reduce){#quest-dialog .modal-card::after,#settings-dialog .modal-card::after{animation:none!important;display:none!important;}}
