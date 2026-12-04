@@ -469,19 +469,55 @@ let quoteDay = '';
 let quoteIndex = 0;
 let quoteAnimating = false;
 let quoteChangeTimer = null;
+// One shuffled deck contains every source/author. Neither the initial quote nor
+// SHUFFLE follows the original character-first array order. The current day's
+// opening quote is stable across app reopenings, without changing IndexedDB.
+let quoteDeck = [];
+const QUOTE_DAY_KEY = 'system-quote-day-v059';
+function randomQuoteInt(max) {
+  if (max <= 1) return 0;
+  try {
+    if (globalThis.crypto?.getRandomValues) {
+      const limit = Math.floor(4294967296 / max) * max;
+      const x = new Uint32Array(1);
+      do { crypto.getRandomValues(x); } while (x[0] >= limit);
+      return x[0] % max;
+    }
+  } catch (_) { /* A private/offline context may restrict crypto */ }
+  return Math.floor(Math.random() * max);
+}
+function rebuildQuoteDeck(exclude = -1) {
+  quoteDeck = Array.from({ length: QUOTES.length }, (_, i) => i).filter(i => i !== exclude);
+  for (let i = quoteDeck.length - 1; i > 0; i--) {
+    const j = randomQuoteInt(i + 1);
+    [quoteDeck[i], quoteDeck[j]] = [quoteDeck[j], quoteDeck[i]];
+  }
+}
+function drawShuffledQuote() {
+  if (!quoteDeck.length) rebuildQuoteDeck(quoteIndex);
+  return quoteDeck.length ? quoteDeck.pop() : 0;
+}
 function renderQuote(rotate = false) {
   const day = today();
   const firstQuote = quoteDay === '';
   const newDay = day !== quoteDay;
   if (newDay) {
     quoteDay = day;
-    const [y, m, d] = day.split('-').map(Number);
-    const dayNumber = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
-    quoteIndex = ((dayNumber % QUOTES.length) + QUOTES.length) % QUOTES.length;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(QUOTE_DAY_KEY)); } catch (_) { /* Optional local preference */ }
+    const savedIndex = Number(saved?.index);
+    if (saved?.day === day && Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < QUOTES.length) {
+      quoteIndex = savedIndex;
+    } else {
+      rebuildQuoteDeck();
+      quoteIndex = drawShuffledQuote();
+      try { localStorage.setItem(QUOTE_DAY_KEY, JSON.stringify({day, index:quoteIndex})); } catch (_) {}
+    }
+    rebuildQuoteDeck(quoteIndex);
   } else if (rotate) {
     if (quoteAnimating) return;
-    quoteIndex = (quoteIndex + 1) % QUOTES.length;
-  } else return; // Do not re-trigger a transition on unrelated app renders.
+    quoteIndex = drawShuffledQuote();
+  } else return; // Don't restart transitions when other screens render.
   const update = () => {
     const q = QUOTES[quoteIndex];
     $('quote-text').textContent = q.text;
@@ -501,7 +537,7 @@ function renderQuote(rotate = false) {
   line.classList.remove('quote-in', 'quote-out');
   void line.offsetWidth;
   line.classList.add('quote-out');
-  interferencePulse(); // Global scan interference without overriding quote swap keyframes.
+  interferencePulse(); // Preserve the original quote-swap distortion and screen glitch.
   quoteChangeTimer = setTimeout(() => {
     update();
     line.classList.remove('quote-out');
@@ -778,6 +814,15 @@ function closeAnimated(dialog) {
   return new Promise(resolve => {
     if (!dialog.open) { resolve(); return; }
     if (dialog.classList.contains('is-closing')) { resolve(); return; }
+    // These are high-frequency utility dialogs: close immediately without a
+    // blocking 280ms fade or lingering backdrop. The opening glitch is intact.
+    if (dialog.id === 'quest-dialog' || dialog.id === 'settings-dialog') {
+      if (document.activeElement && dialog.contains(document.activeElement)) document.activeElement.blur();
+      dialog.classList.remove('is-closing');
+      dialog.close();
+      resolve();
+      return;
+    }
     if (motionReduced.matches || !effectsEnabled) {
       dialog.close(); resolve(); return;
     }
@@ -1082,6 +1127,7 @@ function openQuestEditor(id = null) {
   editingSubtasks = hasSubtasks(q) ? q.subtasks.map(st=>({...st})) : [];
   renderSubtaskEditor();
   $('quest-dialog').showModal();
+  $('quest-dialog-heading-focus').focus({preventScroll:true});
 }
 async function saveQuest(event) {
   event.preventDefault();
@@ -1638,6 +1684,7 @@ async function init() {
   $('manage-button').addEventListener('click', () => {
     $('profile-name').value = state.profile?.name || 'PLAYER 01';
     $('settings-dialog').showModal();
+    $('settings-dialog-heading-focus').focus({preventScroll:true});
   });
   $('save-profile').addEventListener('click', async () => {
     const name = $('profile-name').value.trim().slice(0, 28) || 'PLAYER 01';

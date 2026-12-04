@@ -1,0 +1,71 @@
+/* v0.5.9: Requested HOME-only information hierarchy. Other modules and all
+   existing holographic animation keyframes remain exactly as in v0.5.8. */
+#screen-home { scrollbar-gutter: stable; padding-bottom:24px; }
+#screen-home .status-panel {
+  padding:17px 17px 13px;
+  background:linear-gradient(155deg,rgba(7,44,87,.9),rgba(2,16,36,.97) 68%);
+  box-shadow:inset 0 0 42px rgba(25,135,250,.14),0 0 28px rgba(29,143,248,.12);
+}
+#screen-home .panel-heading {padding-bottom:10px;border-bottom:1px solid rgba(93,185,245,.17);}
+#screen-home .home-quote-slot {margin:11px 0 12px;position:relative;isolation:isolate;}
+#screen-home .home-quote-slot .quote-card {
+  margin:0;min-height:0;padding:12px 13px 11px;
+  background:linear-gradient(108deg,rgba(13,66,116,.55),rgba(4,26,56,.57));
+  border:1px solid rgba(114,224,255,.5);border-left:3px solid #64daff;
+  box-shadow:inset 0 0 25px rgba(31,147,234,.1),0 0 13px rgba(50,174,255,.11);
+  overflow:hidden;
+}
+#screen-home .home-quote-slot .quote-card::before {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 25%,rgba(102,224,255,.06) 53%,transparent 75%);}
+#screen-home .home-quote-slot .quote-card-top {font-size:9px;letter-spacing:1.25px;min-width:0;}
+#screen-home .home-quote-slot #quote-category {font-size:8px;letter-spacing:.55px;text-align:right;}
+#screen-home .home-quote-slot .quote-line {margin:7px 0 8px;min-width:0;}
+#screen-home .home-quote-slot .quote-line p {font-size:14px;line-height:1.42;overflow-wrap:anywhere;}
+#screen-home .home-quote-slot .quote-card-bottom {margin-left:0;flex-wrap:wrap;gap:8px;min-width:0;}
+#screen-home .home-quote-slot #quote-author {flex:1 1 110px;line-height:1.5;overflow-wrap:anywhere;}
+#screen-home .home-quote-slot .quote-card-bottom button {min-height:34px;font-size:9px;padding:6px 9px;letter-spacing:.7px;}
+#screen-home .home-quote-slot #next-quote {background:rgba(16,83,128,.51);border:1px solid rgba(95,215,255,.46);box-shadow:0 0 12px rgba(55,180,255,.15);}
+#screen-home .home-quote-slot #next-quote:active {filter:brightness(1.45);}
+#screen-home .status-primary{margin:8px 0 12px;gap:10px;align-items:center;}
+#screen-home .field-label{font-size:8px;letter-spacing:1.3px;}
+#screen-home .player-identity h1 {font-size:clamp(20px,5.7vw,29px);line-height:1.07;margin:6px 0 8px;}
+#screen-home .player-identity h1 .gradient-text {display:none;}
+#screen-home .player-identity .hero-subtitle{display:none;}
+#screen-home .player-rank {padding:4px 7px 4px 5px;gap:5px;line-height:1;font-size:10px;letter-spacing:1px;}
+#screen-home .ascension-ring{width:88px;height:88px;}
+#screen-home .ring-inner strong{font-size:31px;}
+#screen-home .ring-inner span{font-size:7px;letter-spacing:1px;}
+#screen-home .ring-inner small{font-size:6px;letter-spacing:.6px;}
+#screen-home .xp-zone{padding-bottom:0;margin-top:3px;}
+#screen-home .meter-heading{font-size:9px;letter-spacing:.65px;}
+#screen-home .xp-track{height:6px;margin:8px 0 6px;}
+#screen-home .meter-footer{font-size:8px;}
+#screen-home .metrics{gap:0;margin:10px 0 9px;border:1px solid rgba(84,180,255,.28);background:rgba(6,28,54,.55);}
+#screen-home .metrics .metric {min-height:51px;margin:0;padding:8px 4px 7px;border:0!important;border-radius:0!important;background:transparent;box-shadow:none;gap:2px;}
+#screen-home .metrics .metric + .metric{border-left:1px solid rgba(88,159,210,.2)!important;}
+#screen-home .metrics .metric::before,#screen-home .metrics .metric::after{display:none;}
+#screen-home .metrics .metric .metric-sigil{display:none;}
+#screen-home .metrics .metric strong{font-size:20px;line-height:1.17;}
+#screen-home .metrics .metric>span:last-child{font-size:7px;letter-spacing:.4px;line-height:1.35;}
+#screen-home .next-mission{margin:8px 0 0;padding:9px 12px;min-height:55px;gap:10px;}
+#screen-home .next-mission-icon{font-size:18px;}
+#screen-home .next-mission-copy{min-width:0;}
+#screen-home .next-mission-copy strong{font-size:12px;overflow-wrap:anywhere;}
+#screen-home .deadline-strip{margin-top:8px;min-height:45px;padding:8px 10px;}
+#screen-home .deadline-note{display:none;}
+#screen-home .screen-footnote{display:none;}
+@media(min-width:600px){
+  #screen-home .status-panel{padding:20px 24px 17px;}
+  #screen-home .status-primary{margin:10px 0 14px;}
+  #screen-home .ascension-ring{width:108px;height:108px;}
+  #screen-home .ring-inner strong{font-size:40px;}
+  #screen-home .home-quote-slot .quote-line p{font-size:16px;}
+}
+@media(max-width:355px){
+  #screen-home .status-panel{padding:12px 11px 10px;}
+  #screen-home .home-quote-slot .quote-card{padding:10px;}
+  #screen-home .home-quote-slot .quote-line p{font-size:12px;}
+  #screen-home .metrics .metric>span:last-child{font-size:6.5px;}
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-home .home-quote-slot #next-quote:active{filter:none;}
+}
